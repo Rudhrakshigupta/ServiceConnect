@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Review - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .star-select-btn {
+      background: none;
+      border: none;
+      font-size: 2.2rem;
+      color: #D1D5DB;
+      cursor: pointer;
+      transition: transform 0.15s ease, color 0.15s ease;
+      padding: 0 0.15rem;
+    }
+    .star-select-btn.active, .star-select-btn:hover {
+      color: #F59E0B;
+      transform: scale(1.15);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/customer.html">Dashboard</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 4rem;">
+    <div style="max-width: 600px; margin: 0 auto;">
+      
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <span class="badge badge-completed" style="margin-bottom: 0.5rem;">Completed Service</span>
+        <h1 style="font-size: 2rem; margin-bottom: 0.35rem;">Rate & Review Your Service</h1>
+        <p style="color: var(--text-muted); font-size: 0.95rem;">
+          Your genuine feedback helps fellow Jammu residents find reliable local professionals and rewards great tradespeople.
+        </p>
+      </div>
+
+      <!-- Booking Info Card -->
+      <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-surface);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+          <div>
+            <h3 style="font-size: 1.25rem; margin-bottom: 0.2rem;" id="rev-provider-name">Loading Provider...</h3>
+            <span class="badge badge-open" id="rev-category">Trade</span>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Paid Amount</div>
+            <strong style="font-size: 1.2rem; color: var(--primary-navy);" id="rev-price">₹0</strong>
+          </div>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 0;" id="rev-problem">
+          Job description...
+        </p>
+      </div>
+
+      <!-- Review Form Card -->
+      <div class="card" style="padding: 2.25rem;">
+        <div id="review-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid #FCA5A5;"></div>
+
+        <form id="review-form">
+          <input type="hidden" id="selected-rating" value="5">
+
+          <!-- Star Selector -->
+          <div class="form-group" style="text-align: center; margin-bottom: 1.75rem;">
+            <label class="form-label" style="font-size: 1.05rem; margin-bottom: 0.6rem;">Overall Rating *</label>
+            <div id="star-picker" style="display: flex; justify-content: center; gap: 0.25rem;">
+              <button type="button" class="star-select-btn active" data-val="1" onclick="setRating(1)">★</button>
+              <button type="button" class="star-select-btn active" data-val="2" onclick="setRating(2)">★</button>
+              <button type="button" class="star-select-btn active" data-val="3" onclick="setRating(3)">★</button>
+              <button type="button" class="star-select-btn active" data-val="4" onclick="setRating(4)">★</button>
+              <button type="button" class="star-select-btn active" data-val="5" onclick="setRating(5)">★</button>
+            </div>
+            <div style="font-weight: 600; color: #D97706; margin-top: 0.4rem; font-size: 0.95rem;" id="rating-text-label">
+              5 - Excellent, highly recommended!
+            </div>
+          </div>
+
+          <!-- Review Text -->
+          <div class="form-group">
+            <label class="form-label" for="review_text">Written Review *</label>
+            <textarea id="review_text" class="form-control" rows="4" placeholder="How was the punctuality, communication, and quality of work? Please share specific details..." required minlength="5"></textarea>
+            <div class="form-helper">Verified reviews cannot be edited or fabricated once submitted.</div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+            <a href="/bookings.html" class="btn btn-outline">Cancel</a>
+            <button type="submit" id="btn-submit-review" class="btn btn-primary btn-lg">
+              Submit Verified Review
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("customer")) {
+      // Guard redirect
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const bookingId = urlParams.get("booking_id");
+    let currentBooking = null;
+
+    const ratingLabels = {
+      1: "1 - Poor experience",
+      2: "2 - Needs improvement",
+      3: "3 - Average service",
+      4: "4 - Very good & professional",
+      5: "5 - Excellent, highly recommended!"
+    };
+
+    function setRating(val) {
+      document.getElementById("selected-rating").value = val;
+      document.getElementById("rating-text-label").textContent = ratingLabels[val];
+
+      const buttons = document.querySelectorAll(".star-select-btn");
+      buttons.forEach(btn => {
+        const bVal = parseInt(btn.getAttribute("data-val"));
+        if (bVal <= val) {
+          btn.classList.add("active");
+        } else {
+          btn.classList.remove("active");
+        }
+      });
+    }
+
+    async function loadBookingDetails() {
+      if (!bookingId) {
+        showToast("No booking selected.", "error");
+        setTimeout(() => window.location.href = "/bookings.html", 800);
+        return;
+      }
+
+      try {
+        currentBooking = await apiRequest(`/bookings/${bookingId}`);
+
+        if (currentBooking.status !== "Completed") {
+          showToast("Reviews can only be submitted for Completed bookings.", "error");
+          setTimeout(() => window.location.href = "/bookings.html", 1000);
+          return;
+        }
+
+        if (currentBooking.has_review) {
+          showToast("You have already reviewed this booking.", "info");
+          setTimeout(() => window.location.href = "/bookings.html", 1000);
+          return;
+        }
+
+        document.getElementById("rev-provider-name").textContent = currentBooking.provider_name;
+        document.getElementById("rev-category").textContent = currentBooking.category;
+        document.getElementById("rev-price").textContent = formatCurrency(currentBooking.agreed_price);
+        document.getElementById("rev-problem").textContent = `Task: ${currentBooking.problem_description}`;
+      } catch (err) {
+        showToast("Error loading booking: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("review-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rating = parseInt(document.getElementById("selected-rating").value);
+      const review_text = document.getElementById("review_text").value.trim();
+      const errEl = document.getElementById("review-error");
+      const submitBtn = document.getElementById("btn-submit-review");
+
+      errEl.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting Review...";
+
+      try {
+        await apiRequest("/reviews", {
+          method: "POST",
+          body: JSON.stringify({
+            booking_id: parseInt(bookingId),
+            rating,
+            review_text
+          })
+        });
+
+        showToast("Review submitted successfully! Thank you for rating.", "success");
+        setTimeout(() => {
+          window.location.href = "/bookings.html";
+        }, 700);
+      } catch (err) {
+        errEl.textContent = err.message || "Failed to submit review.";
+        errEl.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Verified Review";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadBookingDetails();
+    });
+  </script>
+</body>
+</html>

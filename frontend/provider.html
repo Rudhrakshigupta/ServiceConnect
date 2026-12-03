@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Dashboard - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/provider.html" class="active">Provider Portal</a></li>
+        <li><a href="/provider-services.html">Manage Services</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+        <li><a href="/provider-profile.html">My Profile</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="dashboard-layout">
+      
+      <!-- Sidebar -->
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-user">
+          <div class="user-avatar-circle" id="sidebar-avatar">P</div>
+          <h3 id="sidebar-name" style="font-size: 1.15rem; margin-bottom: 0.2rem;">Provider Name</h3>
+          <p id="sidebar-category" style="font-size: 0.85rem; color: var(--secondary-blue); font-weight: 600; margin-bottom: 0.4rem;">Category</p>
+          <div id="availability-badge-container" style="margin-bottom: 0.6rem;"></div>
+          <p id="sidebar-location" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0;">📍 Jammu</p>
+        </div>
+
+        <!-- Quick Availability Switch -->
+        <div style="background: var(--bg-subtle); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
+          <label style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">
+            Availability Status
+          </label>
+          <div style="display: flex; gap: 0.5rem;">
+            <button id="btn-set-available" onclick="setAvailability(true)" class="btn btn-sm btn-outline" style="flex: 1;">Available</button>
+            <button id="btn-set-unavailable" onclick="setAvailability(false)" class="btn btn-sm btn-outline" style="flex: 1;">Busy</button>
+          </div>
+        </div>
+
+        <ul class="sidebar-nav">
+          <li><a href="/provider.html" class="active">📊 Overview</a></li>
+          <li><a href="/provider-services.html">🛠️ Manage Services & Pricing</a></li>
+          <li><a href="#incoming-section" onclick="scrollToSection('incoming-requests-card')">📥 Incoming Leads</a></li>
+          <li><a href="/bookings.html">📅 Manage Bookings</a></li>
+          <li><a href="/provider-profile.html">⚙️ Edit Profile</a></li>
+          <li><a href="javascript:void(0)" onclick="logout()" style="color: var(--status-cancelled-text);">🚪 Logout</a></li>
+        </ul>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main>
+        
+        <!-- Welcome Banner -->
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-sm);">
+          <div>
+            <h1 style="font-size: 1.75rem; margin-bottom: 0.35rem;" id="welcome-heading">Welcome Back, Provider</h1>
+            <p style="margin-bottom: 0; color: var(--text-muted);">Manage incoming customer requests in Jammu, accept bookings, and set custom rates.</p>
+          </div>
+          <div style="display: flex; gap: 0.75rem;">
+            <a href="/provider-services.html" class="btn btn-outline btn-sm">Manage Services</a>
+            <a href="/provider-profile.html" class="btn btn-primary btn-sm">View / Edit Profile</a>
+          </div>
+        </div>
+
+        <!-- Metric Summary Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Incoming Requests</div>
+            <div class="metric-value" id="metric-incoming-requests">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Active Bookings</div>
+            <div class="metric-value" id="metric-active-bookings" style="color: var(--secondary-blue);">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Completed Jobs</div>
+            <div class="metric-value" id="metric-completed-jobs" style="color: #059669;">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Average Rating</div>
+            <div class="metric-value" id="metric-avg-rating" style="color: #D97706;">0.0 ★</div>
+          </div>
+        </div>
+
+        <!-- Incoming Customer Requests Section -->
+        <div class="card" id="incoming-requests-card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <div>
+              <h3 style="margin-bottom: 0.15rem;">Incoming Service Requests</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">Open customer requests in Jammu matching your trade category.</p>
+            </div>
+            <button onclick="loadProviderDashboard()" class="btn btn-sm btn-outline">↻ Refresh</button>
+          </div>
+
+          <div id="incoming-loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading incoming leads...</div>
+          <div id="incoming-empty" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+            <p style="color: var(--text-muted); margin-bottom: 0;">No new customer requests currently open in your category.</p>
+          </div>
+
+          <div class="table-responsive" id="incoming-table-container" style="display: none;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Problem Description</th>
+                  <th>Location</th>
+                  <th>Budget</th>
+                  <th>Preferred Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="incoming-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Active & Recent Bookings Section -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <h3>Recent Bookings</h3>
+            <a href="/bookings.html" class="btn btn-sm btn-outline">View All Bookings</a>
+          </div>
+
+          <div id="bookings-loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading bookings...</div>
+          <div id="bookings-empty" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+            <p style="color: var(--text-muted); margin-bottom: 0;">No bookings assigned yet. Available providers appear in customer matches.</p>
+          </div>
+
+          <div class="table-responsive" id="bookings-table-container" style="display: none;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Booking Date</th>
+                  <th>Agreed Price</th>
+                  <th>Status</th>
+                  <th>Quick Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Verified Reviews Section -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Verified Customer Reviews</h3>
+            <span style="font-size: 0.85rem; color: var(--text-muted);" id="reviews-header-count">0 Reviews</span>
+          </div>
+
+          <div id="reviews-loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading verified reviews...</div>
+          <div id="reviews-empty" style="display: none; text-align: center; padding: 2rem 1rem;">
+            <p style="color: var(--text-muted); margin-bottom: 0;">No reviews received yet. Verified reviews are unlocked once customers confirm completed bookings.</p>
+          </div>
+
+          <div id="reviews-list-container" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("provider")) {
+      // Guard redirect
+    }
+
+    let currentProvider = null;
+
+    function scrollToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function loadProviderDashboard() {
+      const user = getUser();
+      if (!user) return;
+
+      document.getElementById("sidebar-avatar").textContent = user.full_name.charAt(0).toUpperCase();
+      document.getElementById("sidebar-name").textContent = user.full_name;
+      document.getElementById("welcome-heading").textContent = `Welcome, ${user.full_name.split(' ')[0]}`;
+
+      // 1. Fetch Provider Profile
+      try {
+        currentProvider = await apiRequest("/providers/me");
+        document.getElementById("sidebar-category").textContent = currentProvider.category;
+        document.getElementById("sidebar-location").textContent = `📍 ${currentProvider.location}`;
+        document.getElementById("metric-avg-rating").textContent = `${currentProvider.average_rating} ★`;
+
+        // Update Availability UI
+        updateAvailabilityUI(currentProvider.is_available);
+      } catch (err) {
+        if (err.message.includes("not found")) {
+          // Provider hasn't created profile yet
+          window.location.href = "/provider-profile.html?first_time=1";
+          return;
+        }
+        showToast("Error loading provider profile: " + err.message, "error");
+        return;
+      }
+
+      // 2. Fetch Incoming Requests
+      try {
+        const incoming = await apiRequest("/requests/provider/incoming");
+        document.getElementById("incoming-loading").style.display = "none";
+        document.getElementById("metric-incoming-requests").textContent = incoming.length;
+
+        if (incoming.length === 0) {
+          document.getElementById("incoming-empty").style.display = "block";
+        } else {
+          document.getElementById("incoming-table-container").style.display = "block";
+          const tbody = document.getElementById("incoming-table-body");
+          tbody.innerHTML = "";
+          incoming.slice(0, 5).forEach(r => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>
+                <strong>${r.customer_name}</strong><br>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">${r.customer_phone}</span>
+              </td>
+              <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.problem_description}</td>
+              <td>${r.location}</td>
+              <td><strong>${formatCurrency(r.budget)}</strong></td>
+              <td>${formatDate(r.preferred_date)}</td>
+              <td>${getStatusBadge(r.status)}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        document.getElementById("incoming-loading").textContent = "Error loading incoming leads: " + err.message;
+      }
+
+      // 3. Fetch Bookings
+      try {
+        const bookings = await apiRequest("/bookings/my");
+        document.getElementById("bookings-loading").style.display = "none";
+
+        const activeCount = bookings.filter(b => b.status === "Pending" || b.status === "Accepted").length;
+        const completedCount = bookings.filter(b => b.status === "Completed").length;
+
+        document.getElementById("metric-active-bookings").textContent = activeCount;
+        document.getElementById("metric-completed-jobs").textContent = completedCount;
+
+        if (bookings.length === 0) {
+          document.getElementById("bookings-empty").style.display = "block";
+        } else {
+          document.getElementById("bookings-table-container").style.display = "block";
+          const tbody = document.getElementById("bookings-table-body");
+          tbody.innerHTML = "";
+          bookings.slice(0, 5).forEach(b => {
+            let actions = "";
+            if (b.status === "Pending") {
+              actions = `
+                <button onclick="updateBooking(${b.id}, 'Accepted')" class="btn btn-sm btn-primary">Accept</button>
+                <button onclick="updateBooking(${b.id}, 'Rejected')" class="btn btn-sm btn-outline" style="color: var(--status-cancelled-text);">Reject</button>
+              `;
+            } else if (b.status === "Accepted") {
+              actions = `
+                <button onclick="updateBooking(${b.id}, 'Completed')" class="btn btn-sm btn-success">✓ Complete</button>
+              `;
+            } else {
+              actions = `<span style="font-size: 0.85rem; color: var(--text-muted);">-</span>`;
+            }
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>
+                <strong>${b.customer_name}</strong><br>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">${b.customer_phone}</span>
+              </td>
+              <td>${formatDate(b.booking_date)}</td>
+              <td>${formatCurrency(b.agreed_price)}</td>
+              <td>${getStatusBadge(b.status)}</td>
+              <td><div style="display: flex; gap: 0.4rem;">${actions}</div></td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        document.getElementById("bookings-loading").textContent = "Error loading bookings: " + err.message;
+      }
+
+      // 4. Fetch Reviews
+      try {
+        const revData = await apiRequest(`/reviews/provider/${currentProvider.id}`);
+        document.getElementById("reviews-loading").style.display = "none";
+        document.getElementById("reviews-header-count").textContent = `${revData.total_reviews} Reviews`;
+
+        if (!revData.reviews || revData.reviews.length === 0) {
+          document.getElementById("reviews-empty").style.display = "block";
+        } else {
+          const container = document.getElementById("reviews-list-container");
+          container.innerHTML = "";
+          revData.reviews.forEach(r => {
+            const div = document.createElement("div");
+            div.style.background = "var(--bg-primary)";
+            div.style.padding = "1rem";
+            div.style.borderRadius = "8px";
+            div.style.border = "1px solid var(--border-color)";
+            div.innerHTML = `
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                <strong>${r.customer_name}</strong>
+                <div>${renderStars(r.rating)}</div>
+              </div>
+              <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.25rem;">"${r.review_text}"</p>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">${formatDate(r.created_at)}</div>
+            `;
+            container.appendChild(div);
+          });
+        }
+      } catch (err) {
+        document.getElementById("reviews-loading").textContent = "Error loading reviews: " + err.message;
+      }
+    }
+
+    function updateAvailabilityUI(isAvailable) {
+      const container = document.getElementById("availability-badge-container");
+      const btnAvail = document.getElementById("btn-set-available");
+      const btnUnavail = document.getElementById("btn-set-unavailable");
+
+      if (isAvailable) {
+        container.innerHTML = `<span class="badge badge-available">● Available for Work</span>`;
+        btnAvail.className = "btn btn-sm btn-success";
+        btnUnavail.className = "btn btn-sm btn-outline";
+      } else {
+        container.innerHTML = `<span class="badge badge-unavailable">● Currently Unavailable</span>`;
+        btnAvail.className = "btn btn-sm btn-outline";
+        btnUnavail.className = "btn btn-sm btn-danger";
+      }
+    }
+
+    async function setAvailability(isAvailable) {
+      try {
+        const updated = await apiRequest("/providers/availability", {
+          method: "PUT",
+          body: JSON.stringify({ is_available: isAvailable })
+        });
+        currentProvider.is_available = updated.is_available;
+        updateAvailabilityUI(updated.is_available);
+        showToast(
+          isAvailable 
+            ? "Status updated: You are now Available for matching!" 
+            : "Status updated: You are marked as Busy (hidden from matches).", 
+          "info"
+        );
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    async function updateBooking(bookingId, newStatus) {
+      const confirmMsg = newStatus === "Completed" 
+        ? "Confirm that this service job is finished?" 
+        : `Confirm booking status change to ${newStatus}?`;
+
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        await apiRequest(`/bookings/${bookingId}/status`, {
+          method: "PUT",
+          body: JSON.stringify({ status: newStatus })
+        });
+        showToast(`Booking marked as ${newStatus}.`, "success");
+        loadProviderDashboard();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadProviderDashboard();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Service Request - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/customer.html">Dashboard</a></li>
+        <li><a href="/request.html" class="active">New Request</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 4rem;">
+    <div style="max-width: 680px; margin: 0 auto;">
+      
+      <div style="text-align: center; margin-bottom: 2rem;">
+        <span class="badge badge-open" style="margin-bottom: 0.5rem;">Step 1 of 2: Service Request</span>
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Tell Us What You Need</h1>
+        <p style="color: var(--text-muted); font-size: 1.05rem;">
+          Select a broad category and describe the problem. Our rule-based matching engine will find verified providers in your Jammu locality.
+        </p>
+      </div>
+
+      <div class="card" style="padding: 2.5rem;">
+        <div id="request-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid #FCA5A5;"></div>
+
+        <form id="service-request-form">
+          <!-- 1. Broad Category Selection -->
+          <div class="form-group">
+            <label class="form-label" for="service_category">Service Trade Category *</label>
+            <select id="service_category" class="form-control" required style="font-weight: 500;">
+              <option value="" disabled selected>Select a broad professional trade...</option>
+              <option value="Electrician">💡 Electrician (Wiring, switches, fans, MCB, inverters)</option>
+              <option value="Plumber">🔧 Plumber (Leaks, pipes, tanks, taps, sanitary fixtures)</option>
+              <option value="AC Technician">❄️ AC Technician (Servicing, gas refill, repair, install)</option>
+              <option value="Carpenter">🪚 Carpenter (Furniture, locks, kitchens, wooden fixtures)</option>
+              <option value="Painter">🎨 Painter (Wall painting, waterproofing, wood polish)</option>
+              <option value="Computer Technician">💻 Computer Technician (Laptops, SSD, OS, Wi-Fi)</option>
+              <option value="Cleaning Services">🧹 Cleaning Services (Deep home, kitchen, bathroom, sofa)</option>
+              <option value="Appliance Repair">🧺 Appliance Repair (Washing machine, fridge, microwave, RO)</option>
+              <option value="Home Repair">🏠 Home Repair (Masonry, tiles, roof leak, handyman)</option>
+            </select>
+            <div class="form-helper">Broad professional categories keep all related tasks under the same certified trade.</div>
+          </div>
+
+          <!-- 2. Problem Description -->
+          <div class="form-group">
+            <label class="form-label" for="problem_description">Describe the Problem or Task *</label>
+            <textarea id="problem_description" class="form-control" rows="4" placeholder="Please describe the issue in detail (e.g. Master bedroom split AC is not cooling and needs chemical foam cleaning and refrigerant gas leak check)..." required minlength="10"></textarea>
+            <div class="form-helper">Mention specific appliances, rooms, or symptoms so providers can match accurately.</div>
+          </div>
+
+          <!-- 3. Jammu Locality / Address -->
+          <div class="form-group">
+            <label class="form-label" for="location">Location / Address in Jammu *</label>
+            <input type="text" id="location" class="form-control" list="jammu-localities" placeholder="e.g. Sector 3, Gandhi Nagar, Jammu" required>
+            <datalist id="jammu-localities">
+              <option value="Gandhi Nagar, Jammu">
+              <option value="Trikuta Nagar, Jammu">
+              <option value="Channi Himmat, Jammu">
+              <option value="Janipur, Jammu">
+              <option value="Bakshi Nagar, Jammu">
+              <option value="Talab Tillo, Jammu">
+              <option value="Shastri Nagar, Jammu">
+              <option value="Roop Nagar, Jammu">
+              <option value="Sainik Colony, Jammu">
+              <option value="Greater Kailash, Jammu">
+              <option value="Narwal, Jammu">
+              <option value="Satwari, Jammu">
+              <option value="Bantalab, Jammu">
+              <option value="Canal Road, Jammu">
+              <option value="Old City, Jammu">
+            </datalist>
+            <div class="form-helper">Proximity scoring evaluates local Jammu neighborhood compatibility.</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <!-- 4. Preferred Date -->
+            <div class="form-group">
+              <label class="form-label" for="preferred_date">Preferred Service Date *</label>
+              <input type="date" id="preferred_date" class="form-control" required>
+            </div>
+
+            <!-- 5. Budget -->
+            <div class="form-group">
+              <label class="form-label" for="budget">Your Budget (₹) *</label>
+              <input type="number" id="budget" class="form-control" placeholder="e.g. 500" min="100" step="50" required>
+              <div class="form-helper">Estimated amount in INR.</div>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-submit-request" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
+            Submit Request & Find Matching Providers →
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("customer")) {
+      // Auth guard redirect
+    }
+
+    // Set min date to today
+    const today = new Date().toISOString().split("T")[0];
+    const dateInput = document.getElementById("preferred_date");
+    dateInput.min = today;
+    dateInput.value = today;
+
+    // Pre-fill location from user profile
+    const user = getUser();
+    if (user && user.location) {
+      document.getElementById("location").value = user.location;
+    }
+
+    // Pre-select category from URL param if available
+    const urlParams = new URLSearchParams(window.location.search);
+    const categoryParam = urlParams.get("category");
+    if (categoryParam) {
+      const selectEl = document.getElementById("service_category");
+      for (let i = 0; i < selectEl.options.length; i++) {
+        if (selectEl.options[i].value.toLowerCase() === categoryParam.toLowerCase().trim()) {
+          selectEl.selectedIndex = i;
+          break;
+        }
+      }
+    }
+
+    document.getElementById("service-request-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const service_category = document.getElementById("service_category").value;
+      const problem_description = document.getElementById("problem_description").value.trim();
+      const location = document.getElementById("location").value.trim();
+      const preferred_date = document.getElementById("preferred_date").value;
+      const budget = parseFloat(document.getElementById("budget").value);
+      const errEl = document.getElementById("request-error");
+      const submitBtn = document.getElementById("btn-submit-request");
+
+      errEl.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Analyzing & Finding Matches...";
+
+      try {
+        const reqData = await apiRequest("/requests", {
+          method: "POST",
+          body: JSON.stringify({
+            service_category,
+            problem_description,
+            location,
+            preferred_date,
+            budget
+          })
+        });
+
+        showToast("Service request created successfully!", "success");
+        setTimeout(() => {
+          window.location.href = `/matches.html?request_id=${reqData.id}`;
+        }, 500);
+      } catch (err) {
+        errEl.textContent = err.message || "Failed to create service request. Please check inputs.";
+        errEl.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Request & Find Matching Providers →";
+      }
+    });
+  </script>
+</body>
+</html>

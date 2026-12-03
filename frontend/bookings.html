@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Bookings - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="javascript:void(0)" onclick="goToDashboard()">Dashboard</a></li>
+        <li><a href="/bookings.html" class="active">Bookings</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem;">
+      <div>
+        <h1 style="font-size: 2rem; margin-bottom: 0.25rem;">Booking Management</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">Track service schedules, status updates, and completion confirmations.</p>
+      </div>
+      <div id="booking-header-action"></div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div style="display: flex; gap: 0.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.75rem; overflow-x: auto; padding-bottom: 0.25rem;">
+      <button class="btn btn-sm btn-outline active" id="tab-all" onclick="filterBookings('all')">All Bookings</button>
+      <button class="btn btn-sm btn-outline" id="tab-pending" onclick="filterBookings('pending')">Pending</button>
+      <button class="btn btn-sm btn-outline" id="tab-accepted" onclick="filterBookings('accepted')">Accepted</button>
+      <button class="btn btn-sm btn-outline" id="tab-completed" onclick="filterBookings('completed')">Completed</button>
+      <button class="btn btn-sm btn-outline" id="tab-cancelled" onclick="filterBookings('cancelled')">Cancelled</button>
+    </div>
+
+    <!-- Loading State -->
+    <div id="bookings-loading" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+      Loading your bookings...
+    </div>
+
+    <!-- Empty State -->
+    <div id="bookings-empty" class="card" style="display: none; text-align: center; padding: 3rem 1.5rem;">
+      <div style="font-size: 2.5rem; margin-bottom: 1rem;">📅</div>
+      <h3 style="margin-bottom: 0.5rem;" id="empty-title">No Bookings Found</h3>
+      <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 1.5rem;" id="empty-desc">
+        You do not have any active or previous bookings in this category.
+      </p>
+      <div id="empty-action-container"></div>
+    </div>
+
+    <!-- Bookings List -->
+    <div id="bookings-list" style="display: flex; flex-direction: column; gap: 1.25rem;"></div>
+
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth()) {
+      // Guard redirect
+    }
+
+    const currentRole = getRole();
+    let allBookings = [];
+    let currentFilter = "all";
+
+    function goToDashboard() {
+      if (currentRole === "provider") {
+        window.location.href = "/provider.html";
+      } else {
+        window.location.href = "/customer.html";
+      }
+    }
+
+    if (currentRole === "customer") {
+      document.getElementById("booking-header-action").innerHTML = `
+        <a href="/request.html" class="btn btn-primary btn-sm">+ Create Service Request</a>
+      `;
+    }
+
+    async function fetchBookings() {
+      try {
+        allBookings = await apiRequest("/bookings/my");
+        document.getElementById("bookings-loading").style.display = "none";
+        renderBookings();
+      } catch (err) {
+        document.getElementById("bookings-loading").textContent = "Error loading bookings: " + err.message;
+      }
+    }
+
+    function filterBookings(filter) {
+      currentFilter = filter;
+      document.querySelectorAll("[id^='tab-']").forEach(btn => btn.className = "btn btn-sm btn-outline");
+      const activeBtn = document.getElementById(`tab-${filter}`);
+      if (activeBtn) activeBtn.className = "btn btn-sm btn-primary";
+      renderBookings();
+    }
+
+    function renderBookings() {
+      const container = document.getElementById("bookings-list");
+      const emptyCard = document.getElementById("bookings-empty");
+      container.innerHTML = "";
+
+      let filtered = allBookings;
+      if (currentFilter !== "all") {
+        filtered = allBookings.filter(b => b.status.toLowerCase() === currentFilter.toLowerCase());
+      }
+
+      if (filtered.length === 0) {
+        emptyCard.style.display = "block";
+        const emptyDesc = document.getElementById("empty-desc");
+        if (currentRole === "customer") {
+          emptyDesc.textContent = "You don't have any bookings matching this status.";
+          document.getElementById("empty-action-container").innerHTML = `<a href="/request.html" class="btn btn-primary btn-sm">Create a Service Request</a>`;
+        } else {
+          emptyDesc.textContent = "No bookings received in this status yet.";
+          document.getElementById("empty-action-container").innerHTML = `<a href="/provider.html" class="btn btn-outline btn-sm">Back to Dashboard</a>`;
+        }
+        return;
+      }
+
+      emptyCard.style.display = "none";
+
+      filtered.forEach(b => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.padding = "1.5rem";
+
+        const otherPartyLabel = currentRole === "customer" ? "Service Provider" : "Customer";
+        const otherPartyName = currentRole === "customer" ? b.provider_name : b.customer_name;
+        const otherPartyPhone = currentRole === "customer" ? b.provider_phone : b.customer_phone;
+        const otherPartyEmail = currentRole === "customer" ? b.provider_email : b.customer_email;
+
+        // Determine available actions based on user role and booking status
+        let actionsHtml = "";
+        if (currentRole === "customer") {
+          if (b.status === "Pending" || b.status === "Accepted") {
+            actionsHtml += `<button onclick="updateBookingStatus(${b.id}, 'Cancelled')" class="btn btn-outline btn-sm" style="color: var(--status-cancelled-text);">Cancel Booking</button>`;
+          }
+          if (b.status === "Completed") {
+            if (!b.has_review) {
+              actionsHtml += `<a href="/review.html?booking_id=${b.id}" class="btn btn-success btn-sm">⭐ Write Verified Review</a>`;
+            } else {
+              actionsHtml += `<span class="badge badge-completed">Review Submitted</span>`;
+            }
+          }
+        } else if (currentRole === "provider") {
+          if (b.status === "Pending") {
+            actionsHtml += `
+              <button onclick="updateBookingStatus(${b.id}, 'Accepted')" class="btn btn-primary btn-sm">Accept Booking</button>
+              <button onclick="updateBookingStatus(${b.id}, 'Rejected')" class="btn btn-outline btn-sm" style="color: var(--status-cancelled-text);">Reject</button>
+            `;
+          } else if (b.status === "Accepted") {
+            actionsHtml += `
+              <button onclick="updateBookingStatus(${b.id}, 'Completed')" class="btn btn-success btn-sm">✓ Mark as Completed</button>
+            `;
+          }
+        }
+
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+              <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
+                <span class="badge badge-open">${b.category}</span>
+                ${getStatusBadge(b.status)}
+                <span style="font-size: 0.8rem; color: var(--text-muted);">Booking #${b.id}</span>
+              </div>
+              <h3 style="font-size: 1.25rem; margin-bottom: 0.2rem;">${otherPartyLabel}: ${otherPartyName}</h3>
+              <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 1rem; flex-wrap: wrap;">
+                <span>📞 ${otherPartyPhone}</span>
+                <span>✉️ ${otherPartyEmail}</span>
+                <span>📍 ${b.location}</span>
+              </div>
+            </div>
+
+            <div style="text-align: right;">
+              <div style="font-size: 0.8rem; color: var(--text-muted);">Agreed Rate</div>
+              <div style="font-size: 1.35rem; font-weight: 700; color: var(--primary-navy);">${formatCurrency(b.agreed_price)}</div>
+              <div style="font-size: 0.82rem; color: var(--text-muted);">Scheduled: <strong>${formatDate(b.booking_date)}</strong></div>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-primary); padding: 0.85rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 0.9rem; margin-bottom: 1rem;">
+            <strong>Task Description:</strong> ${b.problem_description}
+            ${b.notes ? `<div style="margin-top: 0.35rem; color: var(--text-muted);"><em>Notes: "${b.notes}"</em></div>` : ''}
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; border-top: 1px solid var(--border-light); padding-top: 0.85rem;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              Placed on ${formatDate(b.created_at)}
+            </div>
+            <div style="display: flex; gap: 0.6rem; align-items: center;">
+              ${actionsHtml || '<span style="font-size: 0.85rem; color: var(--text-muted);">No further actions</span>'}
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function updateBookingStatus(bookingId, newStatus) {
+      const confirmMsg = newStatus === "Cancelled" 
+        ? "Are you sure you want to cancel this booking?"
+        : newStatus === "Completed"
+        ? "Confirm that this service job is fully completed?"
+        : `Confirm booking status change to ${newStatus}?`;
+
+      if (!confirm(confirmMsg)) return;
+
+      try {
+        await apiRequest(`/bookings/${bookingId}/status`, {
+          method: "PUT",
+          body: JSON.stringify({ status: newStatus })
+        });
+        showToast(`Booking marked as ${newStatus}.`, "success");
+        fetchBookings();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchBookings();
+    });
+  </script>
+</body>
+</html>

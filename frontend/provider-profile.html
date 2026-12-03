@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Profile - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/provider.html">Provider Portal</a></li>
+        <li><a href="/provider-services.html">Manage Services</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+        <li><a href="/provider-profile.html" class="active">My Profile</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 4rem;">
+    <div style="max-width: 680px; margin: 0 auto;">
+      
+      <div style="margin-bottom: 1.75rem;">
+        <span class="badge badge-open" id="profile-mode-badge" style="margin-bottom: 0.5rem;">Profile Setup</span>
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.35rem;" id="profile-heading">Your Professional Profile</h1>
+        <p style="color: var(--text-muted); font-size: 1rem;">
+          Keep your credentials, trade category, and Jammu service location updated so customers can discover and book you.
+        </p>
+      </div>
+
+      <div id="first-time-notice" style="display: none; background: #DBEAFE; color: #1E40AF; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid #93C5FD;">
+        👋 <strong>Welcome to ServiceConnect!</strong> Please complete your professional profile below so your services become visible to local customers in Jammu.
+      </div>
+
+      <div class="card" style="padding: 2.5rem;">
+        <div id="profile-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid #FCA5A5;"></div>
+
+        <form id="provider-profile-form">
+          
+          <!-- Category -->
+          <div class="form-group">
+            <label class="form-label" for="category">Professional Category *</label>
+            <select id="category" class="form-control" required style="font-weight: 500;">
+              <option value="" disabled selected>Select your trade...</option>
+              <option value="Electrician">💡 Electrician</option>
+              <option value="Plumber">🔧 Plumber</option>
+              <option value="AC Technician">❄️ AC Technician</option>
+              <option value="Carpenter">🪚 Carpenter</option>
+              <option value="Painter">🎨 Painter</option>
+              <option value="Computer Technician">💻 Computer Technician</option>
+              <option value="Cleaning Services">🧹 Cleaning Services</option>
+              <option value="Appliance Repair">🧺 Appliance Repair</option>
+              <option value="Home Repair">🏠 Home Repair</option>
+            </select>
+            <div class="form-helper">Determines the service catalog items and customer matching requests.</div>
+          </div>
+
+          <!-- Description / Bio -->
+          <div class="form-group">
+            <label class="form-label" for="description">Professional Bio & Experience Summary *</label>
+            <textarea id="description" class="form-control" rows="4" placeholder="Describe your experience, certifications, specialties, and tools..." required></textarea>
+            <div class="form-helper">Customers and our rule-based matching engine evaluate your bio keywords for specialized relevance.</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <!-- Experience -->
+            <div class="form-group">
+              <label class="form-label" for="experience_years">Years of Experience *</label>
+              <input type="number" id="experience_years" class="form-control" min="0" max="60" placeholder="e.g. 8" required>
+            </div>
+
+            <!-- Starting Price -->
+            <div class="form-group">
+              <label class="form-label" for="starting_price">Base Visit / Starting Rate (₹) *</label>
+              <input type="number" id="starting_price" class="form-control" min="100" step="50" placeholder="e.g. 300" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <!-- Locality in Jammu -->
+            <div class="form-group">
+              <label class="form-label" for="location">Base Area / Locality (Jammu) *</label>
+              <input type="text" id="location" class="form-control" list="jammu-localities" placeholder="e.g. Gandhi Nagar, Jammu" required>
+              <datalist id="jammu-localities">
+                <option value="Gandhi Nagar, Jammu">
+                <option value="Trikuta Nagar, Jammu">
+                <option value="Channi Himmat, Jammu">
+                <option value="Janipur, Jammu">
+                <option value="Bakshi Nagar, Jammu">
+                <option value="Talab Tillo, Jammu">
+                <option value="Shastri Nagar, Jammu">
+                <option value="Roop Nagar, Jammu">
+                <option value="Sainik Colony, Jammu">
+                <option value="Greater Kailash, Jammu">
+                <option value="Narwal, Jammu">
+                <option value="Satwari, Jammu">
+                <option value="Bantalab, Jammu">
+                <option value="Canal Road, Jammu">
+              </datalist>
+            </div>
+
+            <!-- Service Radius -->
+            <div class="form-group">
+              <label class="form-label" for="service_radius_km">Service Radius (km) *</label>
+              <input type="number" id="service_radius_km" class="form-control" min="1" max="100" value="15" required>
+            </div>
+          </div>
+
+          <!-- Availability -->
+          <div class="form-group" style="background: var(--bg-primary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 600;">
+              <input type="checkbox" id="is_available" checked style="width: 18px; height: 18px;">
+              <span>Available for New Jobs</span>
+            </label>
+            <div class="form-helper" style="margin-left: 2rem;">
+              When unchecked, you are hidden from customer matching and will not receive new requests.
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+            <a href="/provider.html" class="btn btn-outline">Back to Dashboard</a>
+            <button type="submit" id="btn-save-profile" class="btn btn-primary btn-lg">
+              Save Profile
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("provider")) {
+      // Guard redirect
+    }
+
+    let existingProfile = null;
+    const urlParams = new URLSearchParams(window.location.search);
+
+    if (urlParams.get("first_time") || urlParams.get("welcome")) {
+      document.getElementById("first-time-notice").style.display = "block";
+      document.getElementById("profile-mode-badge").textContent = "Step 2: Profile Completion";
+    }
+
+    async function loadProfile() {
+      try {
+        existingProfile = await apiRequest("/providers/me");
+        
+        // If profile exists, display current information and allow editing
+        document.getElementById("profile-heading").textContent = "Edit Professional Profile";
+        document.getElementById("profile-mode-badge").textContent = "Existing Profile";
+        document.getElementById("btn-save-profile").textContent = "Update Profile";
+
+        document.getElementById("category").value = existingProfile.category;
+        document.getElementById("description").value = existingProfile.description || "";
+        document.getElementById("experience_years").value = existingProfile.experience_years;
+        document.getElementById("starting_price").value = existingProfile.starting_price;
+        document.getElementById("location").value = existingProfile.location;
+        document.getElementById("service_radius_km").value = existingProfile.service_radius_km;
+        document.getElementById("is_available").checked = existingProfile.is_available;
+      } catch (err) {
+        // 404 means no profile yet: keep clean creation form
+        document.getElementById("profile-heading").textContent = "Create Professional Profile";
+        document.getElementById("profile-mode-badge").textContent = "New Profile";
+        document.getElementById("btn-save-profile").textContent = "Create Profile";
+
+        const user = getUser();
+        if (user && user.location) {
+          document.getElementById("location").value = user.location;
+        }
+      }
+    }
+
+    document.getElementById("provider-profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const category = document.getElementById("category").value;
+      const description = document.getElementById("description").value.trim();
+      const experience_years = parseInt(document.getElementById("experience_years").value);
+      const starting_price = parseFloat(document.getElementById("starting_price").value);
+      const location = document.getElementById("location").value.trim();
+      const service_radius_km = parseFloat(document.getElementById("service_radius_km").value);
+      const is_available = document.getElementById("is_available").checked;
+      const errEl = document.getElementById("profile-error");
+      const submitBtn = document.getElementById("btn-save-profile");
+
+      errEl.style.display = "none";
+      submitBtn.disabled = true;
+
+      const payload = {
+        category,
+        description,
+        experience_years,
+        starting_price,
+        location,
+        service_radius_km,
+        is_available
+      };
+
+      try {
+        if (existingProfile) {
+          // Update existing profile (PUT - prevents duplicates!)
+          submitBtn.textContent = "Updating Profile...";
+          await apiRequest("/providers/profile", {
+            method: "PUT",
+            body: JSON.stringify(payload)
+          });
+          showToast("Provider profile updated successfully!", "success");
+        } else {
+          // Create new profile (POST)
+          submitBtn.textContent = "Creating Profile...";
+          await apiRequest("/providers/profile", {
+            method: "POST",
+            body: JSON.stringify(payload)
+          });
+          showToast("Provider profile created successfully!", "success");
+        }
+
+        setTimeout(() => {
+          // If first time, suggest adding services next
+          if (!existingProfile) {
+            window.location.href = "/provider-services.html?setup=1";
+          } else {
+            window.location.href = "/provider.html";
+          }
+        }, 600);
+      } catch (err) {
+        errEl.textContent = err.message || "Failed to save profile. Please check inputs.";
+        errEl.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = existingProfile ? "Update Profile" : "Create Profile";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadProfile();
+    });
+  </script>
+</body>
+</html>

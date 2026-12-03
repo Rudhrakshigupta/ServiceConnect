@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book Service Provider - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/customer.html">Dashboard</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 3rem; padding-bottom: 4rem;">
+    <div style="max-width: 620px; margin: 0 auto;">
+      
+      <div style="margin-bottom: 2rem; text-align: center;">
+        <span class="badge badge-open" style="margin-bottom: 0.5rem;">Booking Confirmation</span>
+        <h1 style="font-size: 2.2rem; margin-bottom: 0.35rem;">Book Your Professional</h1>
+        <p style="color: var(--text-muted); font-size: 1rem;">
+          Finalize your service appointment with your chosen provider in Jammu.
+        </p>
+      </div>
+
+      <!-- Provider Overview Card -->
+      <div class="card" style="padding: 1.5rem; margin-bottom: 1.5rem; background: var(--bg-surface); border-left: 4px solid var(--secondary-blue);">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+          <div>
+            <h3 style="font-size: 1.35rem; margin-bottom: 0.2rem;" id="book-prov-name">Loading Provider...</h3>
+            <span class="badge badge-open" id="book-prov-cat">Category</span>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Starting Rate</div>
+            <strong style="font-size: 1.3rem; color: var(--primary-navy);" id="book-prov-rate">₹0</strong>
+          </div>
+        </div>
+        <div style="font-size: 0.85rem; color: var(--text-muted); display: flex; gap: 1rem;">
+          <span id="book-prov-loc">📍 Location</span>
+          <span id="book-prov-rating">⭐ Rating</span>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <div class="card" style="padding: 2.25rem;">
+        <div id="booking-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid #FCA5A5;"></div>
+
+        <form id="direct-booking-form">
+          <div class="form-group">
+            <label class="form-label" for="booking-date">Service Appointment Date *</label>
+            <input type="date" id="booking-date" class="form-control" required>
+            <div class="form-helper">Select the day you need the professional to visit.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="agreed-price">Agreed Price (₹) *</label>
+            <input type="number" id="agreed-price" class="form-control" min="100" step="50" required placeholder="e.g. 450">
+            <div class="form-helper">Initial estimate based on provider rates.</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="booking-notes">Special Instructions & Notes (Optional)</label>
+            <textarea id="booking-notes" class="form-control" rows="3" placeholder="e.g. Please bring extra copper piping or replacement switches..."></textarea>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
+            <a href="javascript:history.back()" class="btn btn-outline">Back</a>
+            <button type="submit" id="btn-submit-booking" class="btn btn-primary btn-lg">
+              Confirm & Book Provider →
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("customer")) {
+      // Guard redirect
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const providerId = urlParams.get("provider_id");
+    const requestId = urlParams.get("request_id");
+    let providerData = null;
+
+    // Set min date to today
+    const today = new Date().toISOString().split("T")[0];
+    document.getElementById("booking-date").min = today;
+    document.getElementById("booking-date").value = today;
+
+    async function loadData() {
+      if (!providerId) {
+        showToast("No provider specified.", "error");
+        setTimeout(() => window.location.href = "/customer.html", 800);
+        return;
+      }
+
+      try {
+        providerData = await apiRequest(`/providers/${providerId}`);
+        document.getElementById("book-prov-name").textContent = providerData.full_name;
+        document.getElementById("book-prov-cat").textContent = providerData.category;
+        document.getElementById("book-prov-rate").textContent = formatCurrency(providerData.starting_price);
+        document.getElementById("book-prov-loc").textContent = `📍 ${providerData.location}`;
+        document.getElementById("book-prov-rating").textContent = `⭐ ${providerData.average_rating} (${providerData.review_count} reviews)`;
+
+        document.getElementById("agreed-price").value = providerData.starting_price;
+      } catch (err) {
+        showToast("Could not load provider: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("direct-booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const booking_date = document.getElementById("booking-date").value;
+      const agreed_price = parseFloat(document.getElementById("agreed-price").value);
+      const notes = document.getElementById("booking-notes").value.trim();
+      const errEl = document.getElementById("booking-error");
+      const submitBtn = document.getElementById("btn-submit-booking");
+
+      errEl.style.display = "none";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Placing Booking...";
+
+      try {
+        // If requestId is not passed, ensure an open request exists or create a simple one
+        let reqIdToUse = requestId ? parseInt(requestId) : null;
+        if (!reqIdToUse) {
+          const user = getUser();
+          const autoReq = await apiRequest("/requests", {
+            method: "POST",
+            body: JSON.stringify({
+              service_category: providerData.category,
+              problem_description: `Direct booking request with ${providerData.full_name}`,
+              location: user.location || providerData.location,
+              preferred_date: booking_date,
+              budget: agreed_price
+            })
+          });
+          reqIdToUse = autoReq.id;
+        }
+
+        await apiRequest("/bookings", {
+          method: "POST",
+          body: JSON.stringify({
+            service_request_id: reqIdToUse,
+            provider_id: parseInt(providerId),
+            booking_date,
+            agreed_price,
+            notes: notes || null
+          })
+        });
+
+        showToast("Booking submitted successfully!", "success");
+        setTimeout(() => {
+          window.location.href = "/bookings.html";
+        }, 700);
+      } catch (err) {
+        errEl.textContent = err.message || "Failed to create booking.";
+        errEl.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Confirm & Book Provider →";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadData();
+    });
+  </script>
+</body>
+</html>

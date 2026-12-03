@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Services - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/provider.html">Provider Portal</a></li>
+        <li><a href="/provider-services.html" class="active">Manage Services</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+        <li><a href="/provider-profile.html">My Profile</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
+    
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+      <div>
+        <span class="badge badge-open" id="provider-category-badge" style="margin-bottom: 0.35rem;">Trade Services</span>
+        <h1 style="font-size: 2rem; margin-bottom: 0.25rem;">Manage Specialized Services & Pricing</h1>
+        <p style="color: var(--text-muted); margin-bottom: 0;">
+          Select specialized services from your registered category and configure your own custom pricing.
+        </p>
+      </div>
+      <button onclick="openAddServiceModal()" class="btn btn-primary" id="btn-add-service-open">
+        + Add Service Offering
+      </button>
+    </div>
+
+    <div id="setup-notice" style="display: none; background: #ECFDF5; color: #065F46; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid #A7F3D0;">
+      ✨ <strong>Profile Saved!</strong> Now select the specific services you perform from the catalog below and set your custom rates.
+    </div>
+
+    <!-- Active Offered Services Card -->
+    <div class="card" style="margin-bottom: 2.5rem;">
+      <div class="card-header">
+        <h3>Currently Offered Services (<span id="offered-count">0</span>)</h3>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">These items directly boost your matching relevance score.</span>
+      </div>
+
+      <div id="services-loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading your services...</div>
+      
+      <div id="services-empty" style="display: none; text-align: center; padding: 3rem 1.5rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 0.75rem;">📋</div>
+        <h4 style="margin-bottom: 0.35rem;">No Specialized Services Added Yet</h4>
+        <p style="color: var(--text-muted); max-width: 480px; margin: 0 auto 1.25rem; font-size: 0.95rem;">
+          Adding specific services from your trade allows customers to find you when describing exact problems.
+        </p>
+        <button onclick="openAddServiceModal()" class="btn btn-primary btn-sm">+ Add Your First Service</button>
+      </div>
+
+      <div class="table-responsive" id="services-table-container" style="display: none;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Service Name</th>
+              <th>Catalog Base</th>
+              <th>Your Custom Rate</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="services-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Catalog Overview Card -->
+    <div class="card" style="background: var(--bg-surface);">
+      <div class="card-header">
+        <h3>Available Catalog Services for <span id="catalog-category-name" style="color: var(--secondary-blue);">Your Category</span></h3>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem;">
+        Only standard certified services matching your trade category are shown here, keeping offerings clean and relevant.
+      </p>
+
+      <div id="catalog-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;"></div>
+    </div>
+
+  </main>
+
+  <!-- Add Service Modal -->
+  <div class="modal-backdrop" id="add-service-modal">
+    <div class="modal-dialog">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.25rem;">Add Service to Profile</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">Select a trade skill and set your custom charge</p>
+        </div>
+        <button onclick="closeModal('add-service-modal')" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+
+      <div id="modal-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.75rem; border-radius: var(--radius-sm); font-size: 0.85rem; margin-bottom: 1rem; border: 1px solid #FCA5A5;"></div>
+
+      <form id="add-service-form">
+        <div class="form-group">
+          <label class="form-label" for="select-catalog-service">Select Service *</label>
+          <select id="select-catalog-service" class="form-control" required onchange="handleCatalogSelectChange()">
+            <option value="" disabled selected>Choose a service...</option>
+          </select>
+        </div>
+
+        <div style="background: var(--bg-primary); padding: 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); font-size: 0.85rem; margin-bottom: 1.25rem;" id="selected-service-info">
+          Select a service above to view its base catalog details.
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="custom-price-input">Your Custom Rate (₹) *</label>
+          <input type="number" id="custom-price-input" class="form-control" min="50" step="50" required placeholder="e.g. 350">
+          <div class="form-helper">This price will be shown to customers and used for budget matching.</div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" onclick="closeModal('add-service-modal')" class="btn btn-outline">Cancel</button>
+          <button type="submit" id="btn-save-service" class="btn btn-primary">Add Service</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Price Modal -->
+  <div class="modal-backdrop" id="edit-price-modal">
+    <div class="modal-dialog">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem;">
+        <div>
+          <h3 style="font-size: 1.35rem; margin-bottom: 0.25rem;">Update Service Price</h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;" id="edit-service-title">Service Name</p>
+        </div>
+        <button onclick="closeModal('edit-price-modal')" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem;">✕</button>
+      </div>
+
+      <form id="edit-price-form">
+        <input type="hidden" id="edit-ps-id">
+        <div class="form-group">
+          <label class="form-label" for="edit-price-input">Updated Custom Price (₹) *</label>
+          <input type="number" id="edit-price-input" class="form-control" min="50" step="50" required>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="button" onclick="closeModal('edit-price-modal')" class="btn btn-outline">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Price</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("provider")) {
+      // Guard redirect
+    }
+
+    let currentProvider = null;
+    let masterCategoryServices = [];
+    let myOfferedServices = [];
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("setup")) {
+      document.getElementById("setup-notice").style.display = "block";
+    }
+
+    async function loadData() {
+      // 1. Fetch provider profile to know category
+      try {
+        currentProvider = await apiRequest("/providers/me");
+        document.getElementById("provider-category-badge").textContent = `${currentProvider.category} Trade`;
+        document.getElementById("catalog-category-name").textContent = currentProvider.category;
+      } catch (err) {
+        showToast("Please create your profile before managing services.", "error");
+        setTimeout(() => window.location.href = "/provider-profile.html", 800);
+        return;
+      }
+
+      // 2. Fetch master catalog services for provider's category
+      try {
+        masterCategoryServices = await apiRequest(`/services?category=${encodeURIComponent(currentProvider.category)}`);
+        renderCatalogOverview();
+        populateModalDropdown();
+      } catch (err) {
+        showToast("Error loading catalog services: " + err.message, "error");
+      }
+
+      // 3. Fetch provider's active services
+      try {
+        myOfferedServices = await apiRequest("/services/provider/me");
+        document.getElementById("services-loading").style.display = "none";
+        renderOfferedServices();
+      } catch (err) {
+        document.getElementById("services-loading").textContent = "Error loading your services: " + err.message;
+      }
+    }
+
+    function renderOfferedServices() {
+      document.getElementById("offered-count").textContent = myOfferedServices.length;
+      const emptyDiv = document.getElementById("services-empty");
+      const tableContainer = document.getElementById("services-table-container");
+      const tbody = document.getElementById("services-table-body");
+
+      if (myOfferedServices.length === 0) {
+        emptyDiv.style.display = "block";
+        tableContainer.style.display = "none";
+        return;
+      }
+
+      emptyDiv.style.display = "none";
+      tableContainer.style.display = "block";
+      tbody.innerHTML = "";
+
+      myOfferedServices.forEach(s => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>
+            <strong>${s.service_name}</strong>
+            <div style="font-size: 0.82rem; color: var(--text-muted);">${s.description || ""}</div>
+          </td>
+          <td style="color: var(--text-muted);">${formatCurrency(s.base_price)}</td>
+          <td><strong style="color: var(--primary-navy); font-size: 1.05rem;">${formatCurrency(s.custom_price)}</strong></td>
+          <td>
+            <div style="display: flex; gap: 0.4rem;">
+              <button onclick="openEditPriceModal(${s.id}, '${s.service_name.replace(/'/g, "\\'")}', ${s.custom_price})" class="btn btn-sm btn-outline">Edit Price</button>
+              <button onclick="removeService(${s.id})" class="btn btn-sm btn-outline" style="color: var(--status-cancelled-text);">Remove</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderCatalogOverview() {
+      const container = document.getElementById("catalog-list");
+      container.innerHTML = "";
+
+      masterCategoryServices.forEach(cs => {
+        const isOffered = myOfferedServices.some(s => s.service_id === cs.id);
+        const card = document.createElement("div");
+        card.style.background = isOffered ? "#F0FDF4" : "var(--bg-primary)";
+        card.style.border = isOffered ? "1px solid #BBF7D0" : "1px solid var(--border-color)";
+        card.style.padding = "1rem";
+        card.style.borderRadius = "8px";
+
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
+            <strong style="font-size: 0.95rem;">${cs.service_name}</strong>
+            ${isOffered ? '<span class="badge badge-completed">Active</span>' : ''}
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.6rem;">${cs.description || ""}</p>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem;">
+            <span>Base: <strong>${formatCurrency(cs.base_price)}</strong></span>
+            ${!isOffered ? `<button onclick="quickAddService(${cs.id}, ${cs.base_price})" class="btn btn-sm btn-outline">+ Add</button>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function populateModalDropdown() {
+      const select = document.getElementById("select-catalog-service");
+      select.innerHTML = '<option value="" disabled selected>Choose a service...</option>';
+      masterCategoryServices.forEach(cs => {
+        const isOffered = myOfferedServices.some(s => s.service_id === cs.id);
+        if (!isOffered) {
+          const opt = document.createElement("option");
+          opt.value = cs.id;
+          opt.textContent = `${cs.service_name} (Base: ${formatCurrency(cs.base_price)})`;
+          select.appendChild(opt);
+        }
+      });
+    }
+
+    function handleCatalogSelectChange() {
+      const select = document.getElementById("select-catalog-service");
+      const sId = parseInt(select.value);
+      const s = masterCategoryServices.find(item => item.id === sId);
+      if (s) {
+        document.getElementById("selected-service-info").innerHTML = `
+          <strong>${s.service_name}</strong><br>
+          <span style="color: var(--text-muted);">${s.description || ""}</span><br>
+          Catalog Base Rate: <strong>${formatCurrency(s.base_price)}</strong>
+        `;
+        document.getElementById("custom-price-input").value = s.base_price;
+      }
+    }
+
+    function openAddServiceModal() {
+      populateModalDropdown();
+      document.getElementById("modal-error").style.display = "none";
+      openModal("add-service-modal");
+    }
+
+    function quickAddService(serviceId, basePrice) {
+      openAddServiceModal();
+      document.getElementById("select-catalog-service").value = serviceId;
+      handleCatalogSelectChange();
+      document.getElementById("custom-price-input").value = basePrice;
+    }
+
+    // Add Service Submit
+    document.getElementById("add-service-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const service_id = parseInt(document.getElementById("select-catalog-service").value);
+      const custom_price = parseFloat(document.getElementById("custom-price-input").value);
+      const errEl = document.getElementById("modal-error");
+      const submitBtn = document.getElementById("btn-save-service");
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Adding...";
+
+      try {
+        await apiRequest("/services/provider/me", {
+          method: "POST",
+          body: JSON.stringify({ service_id, custom_price })
+        });
+        showToast("Service added successfully!", "success");
+        closeModal("add-service-modal");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Add Service";
+        loadData();
+      } catch (err) {
+        errEl.textContent = err.message || "Failed to add service.";
+        errEl.style.display = "block";
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Add Service";
+      }
+    });
+
+    // Edit Price Modal
+    function openEditPriceModal(providerServiceId, name, currentPrice) {
+      document.getElementById("edit-ps-id").value = providerServiceId;
+      document.getElementById("edit-service-title").textContent = name;
+      document.getElementById("edit-price-input").value = currentPrice;
+      openModal("edit-price-modal");
+    }
+
+    document.getElementById("edit-price-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const psId = document.getElementById("edit-ps-id").value;
+      const custom_price = parseFloat(document.getElementById("edit-price-input").value);
+
+      try {
+        await apiRequest(`/services/provider/me/${psId}`, {
+          method: "PUT",
+          body: JSON.stringify({ custom_price })
+        });
+        showToast("Price updated successfully!", "success");
+        closeModal("edit-price-modal");
+        loadData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    // Remove Service
+    async function removeService(psId) {
+      if (!confirm("Are you sure you want to remove this service from your profile?")) return;
+      try {
+        await apiRequest(`/services/provider/me/${psId}`, { method: "DELETE" });
+        showToast("Service removed.", "info");
+        loadData();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadData();
+    });
+  </script>
+</body>
+</html>

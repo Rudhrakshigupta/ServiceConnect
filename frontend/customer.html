@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard - ServiceConnect</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/index.html" class="brand-logo">
+        <div class="logo-icon">⚡</div>
+        Service<span class="accent">Connect</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="/customer.html" class="active">Dashboard</a></li>
+        <li><a href="/request.html">New Request</a></li>
+        <li><a href="/bookings.html">My Bookings</a></li>
+      </ul>
+
+      <div class="nav-auth" id="nav-auth-container"></div>
+    </div>
+  </nav>
+
+  <!-- Main Dashboard Container -->
+  <div class="container">
+    <div class="dashboard-layout">
+      
+      <!-- Sidebar -->
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-user">
+          <div class="user-avatar-circle" id="sidebar-avatar">U</div>
+          <h3 id="sidebar-name" style="font-size: 1.15rem; margin-bottom: 0.2rem;">Customer Name</h3>
+          <p id="sidebar-email" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.2rem;">customer@example.com</p>
+          <span class="badge badge-open" id="sidebar-location">Jammu</span>
+        </div>
+
+        <ul class="sidebar-nav">
+          <li><a href="#overview" class="active" onclick="switchTab('overview')">📊 Overview</a></li>
+          <li><a href="/request.html">⚡ Create Service Request</a></li>
+          <li><a href="#requests-section" onclick="switchTab('requests')">📋 My Requests</a></li>
+          <li><a href="/bookings.html">📅 My Bookings</a></li>
+          <li><a href="#profile-section" onclick="switchTab('profile')">⚙️ Account Settings</a></li>
+          <li><a href="javascript:void(0)" onclick="logout()" style="color: var(--status-cancelled-text);">🚪 Logout</a></li>
+        </ul>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main>
+        
+        <!-- Welcome Banner -->
+        <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-sm);">
+          <div>
+            <h1 style="font-size: 1.75rem; margin-bottom: 0.35rem;" id="welcome-heading">Welcome, Customer</h1>
+            <p style="margin-bottom: 0; color: var(--text-muted);">Manage your service requests, track active bookings, and review completed jobs.</p>
+          </div>
+          <a href="/request.html" class="btn btn-primary">
+            + Create Service Request
+          </a>
+        </div>
+
+        <!-- Metric Summary Cards -->
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-label">Total Requests</div>
+            <div class="metric-value" id="metric-total-requests">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Active Bookings</div>
+            <div class="metric-value" id="metric-active-bookings" style="color: var(--secondary-blue);">0</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-label">Completed Jobs</div>
+            <div class="metric-value" id="metric-completed-bookings" style="color: #059669;">0</div>
+          </div>
+        </div>
+
+        <!-- Section 1: Recent Service Requests -->
+        <div class="card" id="requests-card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <h3>My Service Requests</h3>
+            <a href="/request.html" class="btn btn-sm btn-outline">+ New Request</a>
+          </div>
+
+          <div id="requests-loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading requests...</div>
+          <div id="requests-empty" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+            <p style="font-size: 1.05rem; color: var(--text-muted); margin-bottom: 1rem;">You haven't created any service requests yet.</p>
+            <a href="/request.html" class="btn btn-primary btn-sm">Create Your First Request</a>
+          </div>
+
+          <div class="table-responsive" id="requests-table-container" style="display: none;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th>Locality</th>
+                  <th>Budget</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="requests-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 2: Recent Bookings -->
+        <div class="card" id="bookings-card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <h3>My Bookings</h3>
+            <a href="/bookings.html" class="btn btn-sm btn-outline">View All Bookings</a>
+          </div>
+
+          <div id="bookings-loading" style="text-align: center; padding: 2rem; color: var(--text-muted);">Loading bookings...</div>
+          <div id="bookings-empty" style="display: none; text-align: center; padding: 2.5rem 1rem;">
+            <p style="color: var(--text-muted);">No bookings placed yet. Match with providers from your requests to book.</p>
+          </div>
+
+          <div class="table-responsive" id="bookings-table-container" style="display: none;">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Provider</th>
+                  <th>Trade</th>
+                  <th>Booking Date</th>
+                  <th>Agreed Price</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Section 3: Profile Settings -->
+        <div class="card" id="profile-card">
+          <div class="card-header">
+            <h3>Customer Profile Settings</h3>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+            <!-- Profile Info Form -->
+            <div>
+              <h4 style="margin-bottom: 1rem;">Personal Information</h4>
+              <form id="profile-form">
+                <div class="form-group">
+                  <label class="form-label" for="prof-name">Full Name</label>
+                  <input type="text" id="prof-name" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-phone">Phone Number</label>
+                  <input type="tel" id="prof-phone" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="prof-location">Locality in Jammu</label>
+                  <input type="text" id="prof-location" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Update Profile</button>
+              </form>
+            </div>
+
+            <!-- Password Change Form -->
+            <div>
+              <h4 style="margin-bottom: 1rem;">Change Password</h4>
+              <form id="password-form">
+                <div class="form-group">
+                  <label class="form-label" for="curr-password">Current Password</label>
+                  <input type="password" id="curr-password" class="form-control" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="new-password">New Password</label>
+                  <input type="password" id="new-password" class="form-control" required minlength="6">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="confirm-new-password">Confirm New Password</label>
+                  <input type="password" id="confirm-new-password" class="form-control" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-outline btn-sm">Update Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/static/js/script.js"></script>
+  <script>
+    if (!requireAuth("customer")) {
+      // Handled in requireAuth
+    }
+
+    async function loadCustomerDashboard() {
+      const user = getUser();
+      if (!user) return;
+
+      // Populate sidebar and welcome
+      document.getElementById("sidebar-avatar").textContent = user.full_name.charAt(0).toUpperCase();
+      document.getElementById("sidebar-name").textContent = user.full_name;
+      document.getElementById("sidebar-email").textContent = user.email;
+      document.getElementById("sidebar-location").textContent = user.location || "Jammu";
+      document.getElementById("welcome-heading").textContent = `Welcome, ${user.full_name.split(' ')[0]}`;
+
+      // Form inputs
+      document.getElementById("prof-name").value = user.full_name || "";
+      document.getElementById("prof-phone").value = user.phone || "";
+      document.getElementById("prof-location").value = user.location || "";
+
+      // Load Requests
+      try {
+        const requests = await apiRequest("/requests/customer/me");
+        document.getElementById("requests-loading").style.display = "none";
+        document.getElementById("metric-total-requests").textContent = requests.length;
+
+        if (requests.length === 0) {
+          document.getElementById("requests-empty").style.display = "block";
+        } else {
+          document.getElementById("requests-table-container").style.display = "block";
+          const tbody = document.getElementById("requests-table-body");
+          tbody.innerHTML = "";
+          requests.slice(0, 5).forEach(r => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td><strong>${r.service_category}</strong></td>
+              <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.problem_description}</td>
+              <td>${r.location}</td>
+              <td>${formatCurrency(r.budget)}</td>
+              <td>${formatDate(r.preferred_date)}</td>
+              <td>${getStatusBadge(r.status)}</td>
+              <td>
+                <a href="/matches.html?request_id=${r.id}" class="btn btn-sm btn-primary">Find Matches</a>
+              </td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        document.getElementById("requests-loading").textContent = "Error loading requests: " + err.message;
+      }
+
+      // Load Bookings
+      try {
+        const bookings = await apiRequest("/bookings/my");
+        document.getElementById("bookings-loading").style.display = "none";
+
+        const activeCount = bookings.filter(b => b.status === "Pending" || b.status === "Accepted").length;
+        const completedCount = bookings.filter(b => b.status === "Completed").length;
+
+        document.getElementById("metric-active-bookings").textContent = activeCount;
+        document.getElementById("metric-completed-bookings").textContent = completedCount;
+
+        if (bookings.length === 0) {
+          document.getElementById("bookings-empty").style.display = "block";
+        } else {
+          document.getElementById("bookings-table-container").style.display = "block";
+          const tbody = document.getElementById("bookings-table-body");
+          tbody.innerHTML = "";
+          bookings.slice(0, 5).forEach(b => {
+            let actionBtn = "";
+            if (b.status === "Completed" && !b.has_review) {
+              actionBtn = `<a href="/review.html?booking_id=${b.id}" class="btn btn-sm btn-success">Write Review</a>`;
+            } else if (b.status === "Pending" || b.status === "Accepted") {
+              actionBtn = `<button onclick="cancelBooking(${b.id})" class="btn btn-sm btn-outline" style="color: var(--status-cancelled-text);">Cancel</button>`;
+            } else {
+              actionBtn = `<span style="font-size: 0.85rem; color: var(--text-muted);">-</span>`;
+            }
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+              <td>
+                <strong>${b.provider_name}</strong><br>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">${b.provider_phone}</span>
+              </td>
+              <td>${b.category}</td>
+              <td>${formatDate(b.booking_date)}</td>
+              <td>${formatCurrency(b.agreed_price)}</td>
+              <td>${getStatusBadge(b.status)}</td>
+              <td>${actionBtn}</td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+      } catch (err) {
+        document.getElementById("bookings-loading").textContent = "Error loading bookings: " + err.message;
+      }
+    }
+
+    async function cancelBooking(bookingId) {
+      if (!confirm("Are you sure you want to cancel this booking?")) return;
+      try {
+        await apiRequest(`/bookings/${bookingId}/status`, {
+          method: "PUT",
+          body: JSON.stringify({ status: "Cancelled" })
+        });
+        showToast("Booking cancelled successfully.", "info");
+        loadCustomerDashboard();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    // Profile form submission
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const full_name = document.getElementById("prof-name").value.trim();
+      const phone = document.getElementById("prof-phone").value.trim();
+      const location = document.getElementById("prof-location").value.trim();
+
+      try {
+        const updated = await apiRequest("/users/profile", {
+          method: "PUT",
+          body: JSON.stringify({ full_name, phone, location })
+        });
+        // Update local storage
+        const current = getUser();
+        setAuth(getToken(), getRole(), { ...current, ...updated });
+        showToast("Profile updated successfully!", "success");
+        loadCustomerDashboard();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    // Password change form
+    document.getElementById("password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const current_password = document.getElementById("curr-password").value;
+      const new_password = document.getElementById("new-password").value;
+      const confirm_new_password = document.getElementById("confirm-new-password").value;
+
+      if (new_password !== confirm_new_password) {
+        showToast("New passwords do not match.", "error");
+        return;
+      }
+
+      try {
+        await apiRequest("/users/change-password", {
+          method: "POST",
+          body: JSON.stringify({ current_password, new_password, confirm_new_password })
+        });
+        showToast("Password changed successfully!", "success");
+        document.getElementById("password-form").reset();
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadCustomerDashboard();
+    });
+  </script>
+</body>
+</html>
