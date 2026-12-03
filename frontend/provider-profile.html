@@ -23,71 +23,81 @@
         <li><a href="/provider-profile.html" class="active">My Profile</a></li>
       </ul>
 
-      <div class="nav-auth" id="nav-auth-container"></div>
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <button class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+        <div class="nav-auth" id="nav-auth-container"></div>
+      </div>
     </div>
   </nav>
 
   <main class="container" style="padding-top: 3rem; padding-bottom: 4rem;">
-    <div style="max-width: 680px; margin: 0 auto;">
-      
+    <div style="max-width: 760px; margin: 0 auto;">
+
       <div style="margin-bottom: 1.75rem;">
-        <span class="badge badge-open" id="profile-mode-badge" style="margin-bottom: 0.5rem;">Profile Setup</span>
+        <span class="badge badge-sage" id="profile-mode-badge" style="margin-bottom: 0.5rem;">Profile Setup</span>
         <h1 style="font-size: 2.2rem; margin-bottom: 0.35rem;" id="profile-heading">Your Professional Profile</h1>
         <p style="color: var(--text-muted); font-size: 1rem;">
-          Keep your credentials, trade category, and Jammu service location updated so customers can discover and book you.
+          Select your main category, check all subcategories you offer, upload photos, and highlight your category-specific expertise.
         </p>
       </div>
 
-      <div id="first-time-notice" style="display: none; background: #DBEAFE; color: #1E40AF; padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid #93C5FD;">
-        👋 <strong>Welcome to ServiceConnect!</strong> Please complete your professional profile below so your services become visible to local customers in Jammu.
+      <div id="first-time-notice" style="display: none; background: var(--sage-soft); color: var(--accent-sage-deep); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; border: 1px solid var(--accent-sage);">
+        👋 <strong>Welcome to ServiceConnect!</strong> Complete your professional profile and select your subcategories below so local customers can match with you.
       </div>
 
-      <div class="card" style="padding: 2.5rem;">
+      <div class="card" style="padding: 2.4rem;">
         <div id="profile-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid #FCA5A5;"></div>
 
         <form id="provider-profile-form">
-          
-          <!-- Category -->
-          <div class="form-group">
-            <label class="form-label" for="category">Professional Category *</label>
-            <select id="category" class="form-control" required style="font-weight: 500;">
-              <option value="" disabled selected>Select your trade...</option>
-              <option value="Electrician">💡 Electrician</option>
-              <option value="Plumber">🔧 Plumber</option>
-              <option value="AC Technician">❄️ AC Technician</option>
-              <option value="Carpenter">🪚 Carpenter</option>
-              <option value="Painter">🎨 Painter</option>
-              <option value="Computer Technician">💻 Computer Technician</option>
-              <option value="Cleaning Services">🧹 Cleaning Services</option>
-              <option value="Appliance Repair">🧺 Appliance Repair</option>
-              <option value="Home Repair">🏠 Home Repair</option>
-            </select>
-            <div class="form-helper">Determines the service catalog items and customer matching requests.</div>
+
+          <!-- Profile Photograph Upload -->
+          <div class="form-group" style="display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; background: var(--bg-primary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <div class="user-avatar-circle" id="profile-photo-preview" style="margin: 0;">P</div>
+            <div style="flex: 1; min-width: 220px;">
+              <label class="form-label" for="profile-image-file">Profile Photograph (Optional)</label>
+              <input type="file" id="profile-image-file" accept="image/*" class="form-control" style="padding: 0.45rem;" onchange="uploadProfilePhoto()">
+              <input type="hidden" id="profile_image_url">
+              <div class="form-helper">Upload a clear portrait or business photo (JPG/PNG/WEBP, max 5MB).</div>
+            </div>
           </div>
+
+          <!-- Main Category -->
+          <div class="form-group">
+            <label class="form-label" for="category">Main Professional Category *</label>
+            <select id="category" class="form-control" required style="font-weight: 500;" onchange="onProviderCategoryChanged()">
+              <option value="" disabled selected>Select your primary trade...</option>
+            </select>
+            <div class="form-helper">Select one main category. You can pick multiple subcategories below under one account.</div>
+          </div>
+
+          <!-- Multiple Subcategory Checkboxes -->
+          <div class="form-group" id="subcategories-wrapper" style="display: none;">
+            <label class="form-label">Select Subcategories You Offer *</label>
+            <div class="subcategory-grid" id="subcategories-checkbox-grid"></div>
+            <div class="form-helper">Checked subcategories are synced directly to your service offerings (customize prices later in Manage Services).</div>
+          </div>
+
+          <!-- Dynamic Category-Specific Credentials -->
+          <div id="provider-category-details-panel"></div>
 
           <!-- Description / Bio -->
           <div class="form-group">
-            <label class="form-label" for="description">Professional Bio & Experience Summary *</label>
-            <textarea id="description" class="form-control" rows="4" placeholder="Describe your experience, certifications, specialties, and tools..." required></textarea>
-            <div class="form-helper">Customers and our rule-based matching engine evaluate your bio keywords for specialized relevance.</div>
+            <label class="form-label" for="description">Professional Description &amp; Summary *</label>
+            <textarea id="description" class="form-control" rows="3" placeholder="Describe your experience, specialties, certifications, and service approach..." required></textarea>
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
-            <!-- Experience -->
             <div class="form-group">
               <label class="form-label" for="experience_years">Years of Experience *</label>
-              <input type="number" id="experience_years" class="form-control" min="0" max="60" placeholder="e.g. 8" required>
+              <input type="number" id="experience_years" class="form-control" min="0" max="60" placeholder="e.g. 5" required>
             </div>
-
-            <!-- Starting Price -->
             <div class="form-group">
-              <label class="form-label" for="starting_price">Base Visit / Starting Rate (₹) *</label>
-              <input type="number" id="starting_price" class="form-control" min="100" step="50" placeholder="e.g. 300" required>
+              <label class="form-label" for="starting_price">Starting Price (₹) *</label>
+              <input type="number" id="starting_price" class="form-control" min="100" step="50" placeholder="e.g. 500" required>
             </div>
           </div>
 
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
-            <!-- Locality in Jammu -->
             <div class="form-group">
               <label class="form-label" for="location">Base Area / Locality (Jammu) *</label>
               <input type="text" id="location" class="form-control" list="jammu-localities" placeholder="e.g. Gandhi Nagar, Jammu" required>
@@ -109,22 +119,33 @@
               </datalist>
             </div>
 
-            <!-- Service Radius -->
             <div class="form-group">
               <label class="form-label" for="service_radius_km">Service Radius (km) *</label>
               <input type="number" id="service_radius_km" class="form-control" min="1" max="100" value="15" required>
             </div>
           </div>
 
-          <!-- Availability -->
-          <div class="form-group" style="background: var(--bg-primary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
-            <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; font-weight: 600;">
+          <!-- Portfolio Photographs Upload -->
+          <div class="form-group" id="portfolio-upload-section" style="background: var(--bg-primary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+            <label class="form-label" for="portfolio-files">Portfolio Photographs (Recommended for Makeup, Mehndi, Nail &amp; Salon Artists)</label>
+            <input type="file" id="portfolio-files" accept="image/*" multiple class="form-control" style="padding: 0.45rem;" onchange="uploadPortfolioPhotos()">
+            <div class="portfolio-gallery" id="portfolio-preview-gallery"></div>
+          </div>
+
+          <!-- Capabilities & Availability -->
+          <div class="form-group" style="background: var(--bg-primary); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 0.65rem;">
+            <label style="display: flex; align-items: center; gap: 0.7rem; cursor: pointer; font-weight: 600;">
               <input type="checkbox" id="is_available" checked style="width: 18px; height: 18px;">
-              <span>Available for New Jobs</span>
+              <span>Available for New Bookings</span>
             </label>
-            <div class="form-helper" style="margin-left: 2rem;">
-              When unchecked, you are hidden from customer matching and will not receive new requests.
-            </div>
+            <label style="display: flex; align-items: center; gap: 0.7rem; cursor: pointer; font-weight: 500;" id="multi-day-label">
+              <input type="checkbox" id="offers_multi_day" style="width: 17px; height: 17px;">
+              <span>Available for Multi-Day Bookings (2–3+ consecutive days, events, weddings, trips)</span>
+            </label>
+            <label style="display: none; align-items: center; gap: 0.7rem; cursor: pointer; font-weight: 500;" id="outstation-label">
+              <input type="checkbox" id="offers_outstation" style="width: 17px; height: 17px;">
+              <span>Available for Outstation Trips (Highways &amp; Hill Stations)</span>
+            </label>
           </div>
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
@@ -146,6 +167,8 @@
     }
 
     let existingProfile = null;
+    let catalogCategories = [];
+    let portfolioUrls = [];
     const urlParams = new URLSearchParams(window.location.search);
 
     if (urlParams.get("first_time") || urlParams.get("welcome")) {
@@ -153,11 +176,31 @@
       document.getElementById("profile-mode-badge").textContent = "Step 2: Profile Completion";
     }
 
-    async function loadProfile() {
+    async function initProfilePage() {
+      try {
+        catalogCategories = await apiRequest("/services/categories");
+      } catch (err) {
+        console.warn("Could not load categories:", err.message);
+      }
+
+      const catSelect = document.getElementById("category");
+      const names = catalogCategories.length > 0
+        ? catalogCategories.map(c => c.category)
+        : SERVICE_CATEGORIES.map(c => c.name);
+
+      names.forEach(n => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        catSelect.appendChild(opt);
+      });
+
+      await loadExistingProfile();
+    }
+
+    async function loadExistingProfile() {
       try {
         existingProfile = await apiRequest("/providers/me");
-        
-        // If profile exists, display current information and allow editing
         document.getElementById("profile-heading").textContent = "Edit Professional Profile";
         document.getElementById("profile-mode-badge").textContent = "Existing Profile";
         document.getElementById("btn-save-profile").textContent = "Update Profile";
@@ -169,17 +212,189 @@
         document.getElementById("location").value = existingProfile.location;
         document.getElementById("service_radius_km").value = existingProfile.service_radius_km;
         document.getElementById("is_available").checked = existingProfile.is_available;
+        document.getElementById("offers_multi_day").checked = !!existingProfile.offers_multi_day;
+        document.getElementById("offers_outstation").checked = !!existingProfile.offers_outstation;
+
+        if (existingProfile.profile_image) {
+          document.getElementById("profile_image_url").value = existingProfile.profile_image;
+          document.getElementById("profile-photo-preview").innerHTML = `<img src="${existingProfile.profile_image}" alt="Profile">`;
+        }
+
+        portfolioUrls = Array.isArray(existingProfile.portfolio_images) ? [...existingProfile.portfolio_images] : [];
+        renderPortfolioThumbs();
+
+        const preCheckedIds = (existingProfile.offered_services || []).map(s => s.service_id);
+        onProviderCategoryChanged(preCheckedIds, existingProfile.category_details || {});
       } catch (err) {
-        // 404 means no profile yet: keep clean creation form
         document.getElementById("profile-heading").textContent = "Create Professional Profile";
         document.getElementById("profile-mode-badge").textContent = "New Profile";
         document.getElementById("btn-save-profile").textContent = "Create Profile";
-
         const user = getUser();
         if (user && user.location) {
           document.getElementById("location").value = user.location;
         }
       }
+    }
+
+    function onProviderCategoryChanged(preCheckedIds = [], savedDetails = {}) {
+      const cat = document.getElementById("category").value;
+      const wrapper = document.getElementById("subcategories-wrapper");
+      const grid = document.getElementById("subcategories-checkbox-grid");
+
+      // Show outstation checkbox specifically for Driver Services
+      document.getElementById("outstation-label").style.display = cat === "Driver Services" ? "flex" : "none";
+
+      const catObj = catalogCategories.find(c => c.category.toLowerCase() === cat.toLowerCase());
+      if (catObj && catObj.subcategories.length > 0) {
+        wrapper.style.display = "block";
+        grid.innerHTML = catObj.subcategories.map(s => {
+          const checked = preCheckedIds.includes(s.id) ? "checked" : "";
+          return `
+            <label class="subcategory-chip">
+              <input type="checkbox" class="subcat-checkbox" value="${s.id}" ${checked}>
+              <span>${s.service_name}</span>
+            </label>
+          `;
+        }).join("");
+      } else {
+        wrapper.style.display = "none";
+        grid.innerHTML = "";
+      }
+
+      renderProviderCategoryDetails(cat, savedDetails);
+    }
+
+    function renderProviderCategoryDetails(cat, saved = {}) {
+      const container = document.getElementById("provider-category-details-panel");
+      let html = "";
+      const val = (k) => (saved[k] || "").toString().replace(/"/g, "&quot;");
+
+      if (cat === "Makeup Artist Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Makeup Artist Credentials</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Specialization</label><input type="text" class="form-control prov-detail" data-key="specialization" value="${val('specialization')}" placeholder="e.g. Bridal, HD, Airbrush"></div>
+              <div><label class="form-label">Bridal Experience</label><input type="text" class="form-control prov-detail" data-key="bridal_experience" value="${val('bridal_experience')}" placeholder="e.g. 100+ Bridal events"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Mehndi Artist Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Mehndi Artist Specializations</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Mehndi Styles</label><input type="text" class="form-control prov-detail" data-key="mehndi_styles" value="${val('mehndi_styles')}" placeholder="e.g. Bridal, Rajasthani, Arabic"></div>
+              <div><label class="form-label">Bridal Experience</label><input type="text" class="form-control prov-detail" data-key="bridal_experience" value="${val('bridal_experience')}" placeholder="e.g. 200+ weddings"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Home Tutor Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Tutor Qualifications &amp; Teaching Scope</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Qualifications</label><input type="text" class="form-control prov-detail" data-key="qualifications" value="${val('qualifications')}" placeholder="e.g. M.Sc. Math, B.Ed."></div>
+              <div><label class="form-label">Subjects Taught</label><input type="text" class="form-control prov-detail" data-key="subjects" value="${val('subjects')}" placeholder="e.g. Maths, Science, Coding"></div>
+              <div><label class="form-label">Classes Taught</label><input type="text" class="form-control prov-detail" data-key="classes_taught" value="${val('classes_taught')}" placeholder="e.g. Classes 6 to 12"></div>
+              <div><label class="form-label">Teaching Modes</label><input type="text" class="form-control prov-detail" data-key="teaching_modes" value="${val('teaching_modes')}" placeholder="e.g. Home Tuition, Online Tutor, Both"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Cooking Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Culinary &amp; Event Cooking Details</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Cuisine Specialization</label><input type="text" class="form-control prov-detail" data-key="cuisine_specialization" value="${val('cuisine_specialization')}" placeholder="e.g. Dogri Dham, North Indian"></div>
+              <div><label class="form-label">Vegetarian / Non-Vegetarian</label><input type="text" class="form-control prov-detail" data-key="dietary_types" value="${val('dietary_types')}" placeholder="e.g. Pure Veg / Both"></div>
+              <div style="grid-column: 1 / -1;"><label class="form-label">Event Cooking Experience</label><input type="text" class="form-control prov-detail" data-key="event_experience" value="${val('event_experience')}" placeholder="e.g. Multi-day wedding &amp; function catering"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Driver Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Driving Credentials &amp; Vehicle Types</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Vehicle Categories</label><input type="text" class="form-control prov-detail" data-key="vehicle_categories" value="${val('vehicle_categories')}" placeholder="e.g. Sedan, SUV, Automatic"></div>
+              <div><label class="form-label">Local / Outstation Availability</label><input type="text" class="form-control prov-detail" data-key="availability_scope" value="${val('availability_scope')}" placeholder="e.g. Local Jammu &amp; Outstation Hills"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Cleaning Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Cleaning Specializations</h4>
+            <div><label class="form-label">Equipment &amp; Cleaning Focus</label><input type="text" class="form-control prov-detail" data-key="cleaning_specializations" value="${val('cleaning_specializations')}" placeholder="e.g. Steam sanitization, sofa shampooing, kitchen degreasing"></div>
+          </div>`;
+      } else if (cat === "Nail Artist Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Nail Studio Specializations</h4>
+            <div><label class="form-label">Nail Specializations</label><input type="text" class="form-control prov-detail" data-key="nail_specializations" value="${val('nail_specializations')}" placeholder="e.g. Bridal Nail Art, Gel Extensions, Acrylics"></div>
+          </div>`;
+      } else if (cat === "Salon Services" || cat === "Spa Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>${cat} Details</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Specializations</label><input type="text" class="form-control prov-detail" data-key="specializations" value="${val('specializations')}" placeholder="e.g. Hair Spa, Bridal Beauty, Aromatherapy"></div>
+              <div><label class="form-label">Service Venue</label><input type="text" class="form-control prov-detail" data-key="service_location" value="${val('service_location')}" placeholder="e.g. Home &amp; Salon"></div>
+            </div>
+          </div>`;
+      }
+      container.innerHTML = html;
+    }
+
+    async function uploadProfilePhoto() {
+      const fileInput = document.getElementById("profile-image-file");
+      if (!fileInput.files || !fileInput.files[0]) return;
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+
+      try {
+        const res = await apiRequest("/providers/upload-image", {
+          method: "POST",
+          body: formData
+        });
+        document.getElementById("profile_image_url").value = res.url;
+        document.getElementById("profile-photo-preview").innerHTML = `<img src="${res.url}" alt="Profile">`;
+        showToast("Profile photo uploaded!", "success");
+      } catch (err) {
+        showToast("Photo upload failed: " + err.message, "error");
+      }
+    }
+
+    async function uploadPortfolioPhotos() {
+      const fileInput = document.getElementById("portfolio-files");
+      if (!fileInput.files || fileInput.files.length === 0) return;
+
+      for (const file of fileInput.files) {
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const res = await apiRequest("/providers/upload-image", {
+            method: "POST",
+            body: formData
+          });
+          portfolioUrls.push(res.url);
+        } catch (err) {
+          showToast(`Failed uploading ${file.name}: ${err.message}`, "error");
+        }
+      }
+      renderPortfolioThumbs();
+      showToast("Portfolio photographs uploaded!", "success");
+    }
+
+    function removePortfolioPhoto(idx) {
+      portfolioUrls.splice(idx, 1);
+      renderPortfolioThumbs();
+    }
+
+    function renderPortfolioThumbs() {
+      const gallery = document.getElementById("portfolio-preview-gallery");
+      gallery.innerHTML = portfolioUrls.map((url, idx) => `
+        <div style="position: relative; display: inline-block;">
+          <img src="${url}" alt="Portfolio ${idx + 1}" class="portfolio-thumb">
+          <button type="button" onclick="removePortfolioPhoto(${idx})" style="position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: none; background: #991B1B; color: #fff; font-size: 11px; cursor: pointer;">✕</button>
+        </div>
+      `).join("");
     }
 
     document.getElementById("provider-profile-form").addEventListener("submit", async (e) => {
@@ -191,8 +406,18 @@
       const location = document.getElementById("location").value.trim();
       const service_radius_km = parseFloat(document.getElementById("service_radius_km").value);
       const is_available = document.getElementById("is_available").checked;
+      const offers_multi_day = document.getElementById("offers_multi_day").checked;
+      const offers_outstation = document.getElementById("offers_outstation").checked;
+      const profile_image = document.getElementById("profile_image_url").value || null;
       const errEl = document.getElementById("profile-error");
       const submitBtn = document.getElementById("btn-save-profile");
+
+      const service_ids = Array.from(document.querySelectorAll(".subcat-checkbox:checked")).map(cb => parseInt(cb.value));
+      const category_details = {};
+      document.querySelectorAll(".prov-detail").forEach(el => {
+        const k = el.getAttribute("data-key");
+        if (k && el.value.trim()) category_details[k] = el.value.trim();
+      });
 
       errEl.style.display = "none";
       submitBtn.disabled = true;
@@ -204,12 +429,17 @@
         starting_price,
         location,
         service_radius_km,
-        is_available
+        is_available,
+        offers_multi_day,
+        offers_outstation,
+        profile_image,
+        portfolio_images: portfolioUrls,
+        category_details,
+        service_ids
       };
 
       try {
         if (existingProfile) {
-          // Update existing profile (PUT - prevents duplicates!)
           submitBtn.textContent = "Updating Profile...";
           await apiRequest("/providers/profile", {
             method: "PUT",
@@ -217,7 +447,6 @@
           });
           showToast("Provider profile updated successfully!", "success");
         } else {
-          // Create new profile (POST)
           submitBtn.textContent = "Creating Profile...";
           await apiRequest("/providers/profile", {
             method: "POST",
@@ -227,13 +456,12 @@
         }
 
         setTimeout(() => {
-          // If first time, suggest adding services next
           if (!existingProfile) {
             window.location.href = "/provider-services.html?setup=1";
           } else {
             window.location.href = "/provider.html";
           }
-        }, 600);
+        }, 500);
       } catch (err) {
         errEl.textContent = err.message || "Failed to save profile. Please check inputs.";
         errEl.style.display = "block";
@@ -243,7 +471,7 @@
     });
 
     document.addEventListener("DOMContentLoaded", () => {
-      loadProfile();
+      initProfilePage();
     });
   </script>
 </body>

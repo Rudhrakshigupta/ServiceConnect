@@ -1,7 +1,7 @@
 from datetime import datetime, date
 from sqlalchemy import (
     Column, Integer, String, Text, Float, Boolean,
-    DateTime, Date, ForeignKey, UniqueConstraint, CheckConstraint
+    DateTime, Date, ForeignKey, UniqueConstraint, CheckConstraint, JSON
 )
 from sqlalchemy.orm import relationship
 from backend.database import Base
@@ -39,6 +39,11 @@ class Provider(Base):
     location = Column(String(150), nullable=False)  # e.g., 'Gandhi Nagar, Jammu'
     profile_image = Column(String(255), nullable=True)
     is_available = Column(Boolean, default=True, nullable=False)
+    # Additive fields for extended categories, portfolio, and multi-day/outstation capabilities
+    category_details = Column(JSON, default=dict, nullable=True)
+    portfolio_images = Column(JSON, default=list, nullable=True)
+    offers_multi_day = Column(Boolean, default=False, nullable=False)
+    offers_outstation = Column(Boolean, default=False, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationships
@@ -84,9 +89,14 @@ class ServiceRequest(Base):
     id = Column(Integer, primary_key=True, index=True)
     customer_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     service_category = Column(String(100), nullable=False, index=True)
+    subcategory = Column(String(150), nullable=True, index=True)
     problem_description = Column(Text, nullable=False)
     location = Column(String(255), nullable=False)  # Customer address/locality (No lat/long)
     preferred_date = Column(Date, nullable=False)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
+    total_days = Column(Integer, default=1, nullable=False)
+    request_details = Column(JSON, default=dict, nullable=True)
     budget = Column(Float, nullable=False)
     status = Column(String(50), default="Open", nullable=False)  # Open, Matched, Booked, Completed, Cancelled
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
@@ -103,10 +113,15 @@ class Booking(Base):
     service_request_id = Column(Integer, ForeignKey("service_requests.id", ondelete="CASCADE"), nullable=False)
     customer_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     provider_id = Column(Integer, ForeignKey("providers.id", ondelete="CASCADE"), nullable=False)
+    subcategory = Column(String(150), nullable=True)
     booking_date = Column(Date, nullable=False)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
+    total_days = Column(Integer, default=1, nullable=False)
     agreed_price = Column(Float, nullable=False)
     status = Column(String(50), default="Pending", nullable=False)  # Pending, Accepted, Rejected, Cancelled, Completed
     notes = Column(Text, nullable=True)
+    booking_details = Column(JSON, default=dict, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 

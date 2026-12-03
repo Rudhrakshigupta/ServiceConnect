@@ -227,13 +227,15 @@
           const tbody = document.getElementById("requests-table-body");
           tbody.innerHTML = "";
           requests.slice(0, 5).forEach(r => {
+            const catDisplay = r.subcategory ? `<strong>${r.service_category}</strong><br><span style="font-size:0.78rem;color:var(--accent-terracotta);">${r.subcategory}</span>` : `<strong>${r.service_category}</strong>`;
+            const dateDisplay = r.total_days > 1 ? `${formatDate(r.start_date)} (${r.total_days}d)` : formatDate(r.preferred_date);
             const tr = document.createElement("tr");
             tr.innerHTML = `
-              <td><strong>${r.service_category}</strong></td>
+              <td>${catDisplay}</td>
               <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.problem_description}</td>
               <td>${r.location}</td>
               <td>${formatCurrency(r.budget)}</td>
-              <td>${formatDate(r.preferred_date)}</td>
+              <td>${dateDisplay}</td>
               <td>${getStatusBadge(r.status)}</td>
               <td>
                 <a href="/matches.html?request_id=${r.id}" class="btn btn-sm btn-primary">Find Matches</a>

@@ -7,6 +7,7 @@ from fastapi.responses import FileResponse
 
 from backend.config import settings
 from backend.database import engine, Base
+from backend.migrations import ensure_schema_updates
 from backend.routers import (
     auth,
     users,
@@ -18,8 +19,9 @@ from backend.routers import (
     reviews
 )
 
-# Safe table creation on startup without deleting existing data
+# Safe table creation & non-destructive column migration on startup without deleting existing data
 Base.metadata.create_all(bind=engine)
+ensure_schema_updates(engine)
 
 app = FastAPI(
     title="ServiceConnect API",
@@ -60,8 +62,13 @@ def health_check():
     }
 
 
-# Frontend serving support
-frontend_dir = Path(__file__).resolve().parent.parent / "frontend"
+# Frontend & Uploads serving support
+base_dir = Path(__file__).resolve().parent.parent
+frontend_dir = base_dir / "frontend"
+uploads_dir = frontend_dir / "uploads"
+uploads_dir.mkdir(parents=True, exist_ok=True)
+
+app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
 
 if frontend_dir.exists():
     app.mount("/static", StaticFiles(directory=str(frontend_dir)), name="static")

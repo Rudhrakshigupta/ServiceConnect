@@ -1,6 +1,7 @@
-from typing import List, Optional
+from typing import List, Optional, Dict, Any
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from sqlalchemy.orm import Session
+from sqlalchemy import or_
 
 from backend.database import get_db
 from backend.models import User, Provider, Service, ProviderService
@@ -15,15 +16,43 @@ from backend.auth import require_provider
 router = APIRouter(prefix="/services", tags=["Services Catalog & Provider Offerings"])
 
 
+@router.get("/categories")
+def get_categories_with_subcategories(db: Session = Depends(get_db)) -> List[Dict[str, Any]]:
+    """Returns all main categories grouped with their subcategories for search and dropdowns."""
+    all_services = db.query(Service).order_by(Service.category, Service.id).all()
+    grouped: Dict[str, List[Dict[str, Any]]] = {}
+    for svc in all_services:
+        grouped.setdefault(svc.category, []).append({
+            "id": svc.id,
+            "service_name": svc.service_name,
+            "description": svc.description,
+            "base_price": svc.base_price
+        })
+    return [
+        {"category": cat, "subcategories": subs}
+        for cat, subs in grouped.items()
+    ]
+
+
 @router.get("", response_model=List[ServiceOut])
 def get_master_services(
     category: Optional[str] = Query(None),
+    q: Optional[str] = Query(None),
     db: Session = Depends(get_db)
 ):
-    """Fetches catalog services, optionally filtered by professional category."""
+    """Fetches catalog services, optionally filtered by professional category or search keyword."""
     query = db.query(Service)
     if category:
         query = query.filter(Service.category.ilike(category.strip()))
+    if q:
+        pattern = f"%{q.strip()}%"
+        query = query.filter(
+            or_(
+                Service.category.ilike(pattern),
+                Service.service_name.ilike(pattern),
+                Service.description.ilike(pattern),
+            )
+        )
     return query.all()
 
 

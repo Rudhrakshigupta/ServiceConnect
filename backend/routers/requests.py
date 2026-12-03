@@ -1,4 +1,5 @@
 from typing import List
+from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
@@ -10,6 +11,7 @@ from backend.auth import get_current_user, require_customer, require_provider
 router = APIRouter(prefix="/requests", tags=["Service Requests"])
 
 VALID_CATEGORIES = [
+    # Preserved existing categories
     "Electrician",
     "Plumber",
     "AC Technician",
@@ -18,7 +20,16 @@ VALID_CATEGORIES = [
     "Computer Technician",
     "Cleaning Services",
     "Appliance Repair",
-    "Home Repair"
+    "Home Repair",
+    # Newly added categories
+    "Salon Services",
+    "Spa Services",
+    "Cooking Services",
+    "Home Tutor Services",
+    "Makeup Artist Services",
+    "Mehndi Artist Services",
+    "Nail Artist Services",
+    "Driver Services",
 ]
 
 
@@ -29,9 +40,14 @@ def build_request_out(req: ServiceRequest) -> ServiceRequestOut:
         customer_name=req.customer.full_name,
         customer_phone=req.customer.phone,
         service_category=req.service_category,
+        subcategory=req.subcategory,
         problem_description=req.problem_description,
         location=req.location,
         preferred_date=req.preferred_date,
+        start_date=req.start_date or req.preferred_date,
+        end_date=req.end_date or req.preferred_date,
+        total_days=req.total_days or 1,
+        request_details=req.request_details or {},
         budget=req.budget,
         status=req.status,
         created_at=req.created_at
@@ -44,8 +60,7 @@ def create_service_request(
     current_user: User = Depends(require_customer),
     db: Session = Depends(get_db)
 ):
-    """Creates a new customer service request using broad professional categories."""
-    # Validate category against supported broad categories
+    """Creates a new customer service request supporting main categories, subcategories, and multi-day durations."""
     matched_cat = next((c for c in VALID_CATEGORIES if c.lower() == req_in.service_category.lower().strip()), None)
     if not matched_cat:
         raise HTTPException(
@@ -53,7 +68,6 @@ def create_service_request(
             detail=f"Invalid service category. Supported categories: {', '.join(VALID_CATEGORIES)}"
         )
 
-    # Clean address and validate
     clean_location = req_in.location.strip()
     if len(clean_location) < 3:
         raise HTTPException(
@@ -61,12 +75,29 @@ def create_service_request(
             detail="Please provide a valid locality or address in Jammu."
         )
 
+    # Compute start_date, end_date, and total_days cleanly
+    start_d: date = req_in.start_date or req_in.preferred_date
+    end_d: date = req_in.end_date or start_d
+    if end_d < start_d:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="End date cannot be earlier than start date."
+        )
+
+    computed_days = (end_d - start_d).days + 1
+    total_days = req_in.total_days if (req_in.total_days and req_in.total_days > computed_days) else computed_days
+
     new_request = ServiceRequest(
         customer_id=current_user.id,
         service_category=matched_cat,
+        subcategory=req_in.subcategory.strip() if req_in.subcategory else None,
         problem_description=req_in.problem_description.strip(),
         location=clean_location,
-        preferred_date=req_in.preferred_date,
+        preferred_date=start_d,
+        start_date=start_d,
+        end_date=end_d,
+        total_days=total_days,
+        request_details=req_in.request_details or {},
         budget=req_in.budget,
         status="Open"
     )

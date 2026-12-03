@@ -1,19 +1,25 @@
+import uuid
+from pathlib import Path
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
 from backend.database import get_db
-from backend.models import User, Provider, Review
+from backend.models import User, Provider, Review, Service, ProviderService
 from backend.schemas import (
     ProviderCreate,
     ProviderUpdate,
     ProviderAvailabilityUpdate,
-    ProviderOut
+    ProviderOut,
+    ProviderServiceSummary
 )
 from backend.auth import get_current_user, require_provider
 
 router = APIRouter(prefix="/providers", tags=["Service Providers"])
+
+UPLOADS_DIR = Path(__file__).resolve().parent.parent.parent / "frontend" / "uploads"
+ALLOWED_IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif"}
 
 
 def get_provider_rating_stats(provider_id: int, db: Session) -> tuple[float, int]:
@@ -28,9 +34,59 @@ def get_provider_rating_stats(provider_id: int, db: Session) -> tuple[float, int
     return avg_rating, review_count
 
 
+def _sync_provider_subcategories(provider: Provider, service_ids: Optional[List[int]], db: Session):
+    """Synchronizes selected subcategories for a provider without creating duplicate rows."""
+    if service_ids is None:
+        return
+
+    # Fetch valid services matching the provider's main category
+    valid_services = (
+        db.query(Service)
+        .filter(
+            Service.id.in_(service_ids),
+            Service.category.ilike(provider.category)
+        )
+        .all()
+    )
+    valid_map = {s.id: s for s in valid_services}
+
+    existing_rows = (
+        db.query(ProviderService)
+        .filter(ProviderService.provider_id == provider.id)
+        .all()
+    )
+    existing_by_sid = {row.service_id: row for row in existing_rows}
+
+    # Remove unchecked ones
+    for sid, row in existing_by_sid.items():
+        if sid not in valid_map:
+            db.delete(row)
+
+    # Add newly checked ones (using base_price or starting_price as initial custom price)
+    for sid, service_obj in valid_map.items():
+        if sid not in existing_by_sid:
+            db.add(
+                ProviderService(
+                    provider_id=provider.id,
+                    service_id=sid,
+                    custom_price=service_obj.base_price or provider.starting_price
+                )
+            )
+
+
 def build_provider_out(provider: Provider, db: Session) -> ProviderOut:
-    """Constructs a complete ProviderOut schema including dynamic rating statistics."""
+    """Constructs a complete ProviderOut schema including dynamic rating statistics & subcategories."""
     avg_rating, count = get_provider_rating_stats(provider.id, db)
+    offered = [
+        ProviderServiceSummary(
+            id=ps.id,
+            service_id=ps.service_id,
+            service_name=ps.service.service_name,
+            custom_price=ps.custom_price
+        )
+        for ps in (provider.provider_services or [])
+        if ps.service is not None
+    ]
     return ProviderOut(
         id=provider.id,
         user_id=provider.user_id,
@@ -45,10 +101,43 @@ def build_provider_out(provider: Provider, db: Session) -> ProviderOut:
         location=provider.location,
         profile_image=provider.profile_image,
         is_available=provider.is_available,
+        category_details=provider.category_details or {},
+        portfolio_images=provider.portfolio_images or [],
+        offers_multi_day=bool(provider.offers_multi_day),
+        offers_outstation=bool(provider.offers_outstation),
+        offered_services=offered,
         average_rating=avg_rating,
         review_count=count,
         created_at=provider.created_at
     )
+
+
+@router.post("/upload-image")
+async def upload_provider_image(
+    file: UploadFile = File(...),
+    current_user: User = Depends(require_provider)
+):
+    """Uploads a profile or portfolio image safely to local storage and returns its static URL."""
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTENSIONS:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Unsupported image format. Please upload JPG, PNG, WEBP, or GIF."
+        )
+
+    content = await file.read()
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Image size must be 5 MB or less."
+        )
+
+    UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+    unique_name = f"provider_{current_user.id}_{uuid.uuid4().hex[:10]}{ext}"
+    dest = UPLOADS_DIR / unique_name
+    dest.write_bytes(content)
+
+    return {"url": f"/uploads/{unique_name}"}
 
 
 @router.get("/me", response_model=ProviderOut)
@@ -89,9 +178,18 @@ def create_provider_profile(
         starting_price=profile_data.starting_price,
         location=profile_data.location.strip(),
         profile_image=profile_data.profile_image,
-        is_available=profile_data.is_available
+        is_available=profile_data.is_available,
+        category_details=profile_data.category_details or {},
+        portfolio_images=profile_data.portfolio_images or [],
+        offers_multi_day=profile_data.offers_multi_day,
+        offers_outstation=profile_data.offers_outstation,
     )
     db.add(provider)
+    db.flush()
+
+    if profile_data.service_ids is not None:
+        _sync_provider_subcategories(provider, profile_data.service_ids, db)
+
     db.commit()
     db.refresh(provider)
     return build_provider_out(provider, db)
@@ -127,6 +225,17 @@ def update_provider_profile(
         provider.profile_image = profile_data.profile_image
     if profile_data.is_available is not None:
         provider.is_available = profile_data.is_available
+    if profile_data.category_details is not None:
+        provider.category_details = profile_data.category_details
+    if profile_data.portfolio_images is not None:
+        provider.portfolio_images = profile_data.portfolio_images
+    if profile_data.offers_multi_day is not None:
+        provider.offers_multi_day = profile_data.offers_multi_day
+    if profile_data.offers_outstation is not None:
+        provider.offers_outstation = profile_data.offers_outstation
+
+    if profile_data.service_ids is not None:
+        _sync_provider_subcategories(provider, profile_data.service_ids, db)
 
     db.commit()
     db.refresh(provider)
@@ -168,11 +277,12 @@ def get_provider_by_id(provider_id: int, db: Session = Depends(get_db)):
 @router.get("", response_model=List[ProviderOut])
 def list_providers(
     category: Optional[str] = Query(None),
+    subcategory: Optional[str] = Query(None),
     location: Optional[str] = Query(None),
     available_only: bool = Query(True),
     db: Session = Depends(get_db)
 ):
-    """Lists registered service providers with optional category and location filtering."""
+    """Lists registered service providers with optional category, subcategory, and location filtering."""
     query = db.query(Provider)
     if available_only:
         query = query.filter(Provider.is_available == True)
@@ -180,6 +290,11 @@ def list_providers(
         query = query.filter(Provider.category.ilike(f"%{category.strip()}%"))
     if location:
         query = query.filter(Provider.location.ilike(f"%{location.strip()}%"))
+    if subcategory:
+        sub_lower = subcategory.strip().lower()
+        query = query.join(Provider.provider_services).join(ProviderService.service).filter(
+            func.lower(Service.service_name).contains(sub_lower)
+        ).distinct()
 
     providers = query.all()
     return [build_provider_out(p, db) for p in providers]

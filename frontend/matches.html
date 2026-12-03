@@ -22,23 +22,31 @@
         <li><a href="/bookings.html">My Bookings</a></li>
       </ul>
 
-      <div class="nav-auth" id="nav-auth-container"></div>
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <button class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+        <div class="nav-auth" id="nav-auth-container"></div>
+      </div>
     </div>
   </nav>
 
   <main class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
-    
+
     <!-- Request Overview Card -->
-    <div class="card" style="margin-bottom: 2rem; background: #FFFFFF; border-left: 5px solid var(--secondary-blue);">
+    <div class="card" style="margin-bottom: 2rem; background: #FFFFFF; border-left: 5px solid var(--accent-terracotta);">
       <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
         <div>
-          <span class="badge badge-open" id="req-badge-category" style="margin-bottom: 0.5rem;">Service Request</span>
+          <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+            <span class="badge badge-open" id="req-badge-category">Service Request</span>
+            <span class="badge badge-terracotta" id="req-badge-subcat" style="display: none;">Subcategory</span>
+            <span class="badge badge-sage" id="req-badge-days" style="display: none;">Multi-Day</span>
+          </div>
           <h2 style="font-size: 1.6rem; margin-bottom: 0.35rem;" id="req-title">Loading request details...</h2>
           <p id="req-desc" style="color: var(--text-secondary); margin-bottom: 0.75rem; max-width: 750px;">-</p>
+          <div id="req-extra-details" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem;"></div>
           <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; font-size: 0.9rem; color: var(--text-muted);">
             <span>📍 Locality: <strong id="req-location" style="color: var(--text-primary);">-</strong></span>
             <span>💰 Budget: <strong id="req-budget" style="color: var(--text-primary);">-</strong></span>
-            <span>📅 Preferred Date: <strong id="req-date" style="color: var(--text-primary);">-</strong></span>
+            <span>📅 Schedule: <strong id="req-date" style="color: var(--text-primary);">-</strong></span>
           </div>
         </div>
         <a href="/request.html" class="btn btn-outline btn-sm">Edit / New Request</a>
@@ -54,19 +62,19 @@
         </h4>
         <span id="expl-toggle-icon" style="font-weight: bold; color: var(--text-muted);">▼</span>
       </div>
-      
+
       <div id="scoring-explanation-body" style="display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color); font-size: 0.9rem; color: var(--text-secondary);">
         <p>
-          Our recommendation system is <strong>100% transparent and rule-based</strong> (no black-box or opaque ML). Candidates must first satisfy <em>Mandatory Eligibility</em> (Category specialization, Locality coverage in Jammu, Budget tolerance, and Active Availability). Eligible providers are then ranked using our verified weighted scoring formula:
+          Our recommendation system is <strong>100% transparent and rule-based</strong>. Providers must first satisfy <em>Mandatory Eligibility</em> (Main category, requested subcategory if specified, multi-day/outstation availability when required, budget tolerance, and active status). Eligible providers are then ranked by:
         </p>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-top: 0.75rem;">
           <div style="background: #fff; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid var(--border-color);">
-            <strong>40% Service Match</strong>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">Specific offered skills matching problem description</div>
+            <strong>40% Service &amp; Subcategory</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Category, subcategory &amp; specialized skills</div>
           </div>
           <div style="background: #fff; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid var(--border-color);">
-            <strong>25% Proximity</strong>
-            <div style="font-size: 0.8rem; color: var(--text-muted);">Locality & Jammu zone compatibility</div>
+            <strong>25% Area Match</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Jammu locality &amp; zone compatibility</div>
           </div>
           <div style="background: #fff; padding: 0.65rem 0.85rem; border-radius: 6px; border: 1px solid var(--border-color);">
             <strong>20% Budget Fit</strong>
@@ -90,18 +98,16 @@
       <span style="font-size: 0.85rem; color: var(--text-muted);">Ranked by overall match score</span>
     </div>
 
-    <!-- Loading State -->
     <div id="matches-loading" style="text-align: center; padding: 3rem; color: var(--text-muted);">
       <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">🔍</div>
       Finding and ranking best matching professionals...
     </div>
 
-    <!-- Empty State -->
     <div id="matches-empty" class="card" style="display: none; text-align: center; padding: 3rem 1.5rem;">
       <div style="font-size: 2.5rem; margin-bottom: 1rem;">⚠️</div>
       <h3 style="margin-bottom: 0.5rem;">No Matching Providers Found</h3>
-      <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 1.5rem;">
-        No providers met all mandatory criteria (category match, budget range, or active availability) for this request in Jammu.
+      <p style="color: var(--text-muted); max-width: 520px; margin: 0 auto 1.5rem;">
+        No providers met all mandatory criteria (category, requested subcategory, multi-day/outstation requirement, budget range, or availability) for this request.
       </p>
       <div style="display: flex; justify-content: center; gap: 1rem;">
         <a href="/request.html" class="btn btn-primary btn-sm">Adjust Budget or Details</a>
@@ -109,7 +115,6 @@
       </div>
     </div>
 
-    <!-- Matches Grid / List -->
     <div id="matches-list" style="display: flex; flex-direction: column; gap: 1.5rem;"></div>
 
   </main>
@@ -125,7 +130,9 @@
         <button onclick="closeModal('provider-modal')" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem;">✕</button>
       </div>
 
-      <div style="margin-bottom: 1.25rem; font-size: 0.95rem; color: var(--text-secondary);" id="modal-provider-bio"></div>
+      <div style="margin-bottom: 1rem; font-size: 0.95rem; color: var(--text-secondary);" id="modal-provider-bio"></div>
+      <div id="modal-provider-details" style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;"></div>
+      <div id="modal-provider-portfolio" class="portfolio-gallery" style="margin-bottom: 1.25rem;"></div>
 
       <div style="background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.5rem; display: flex; gap: 1.5rem; font-size: 0.85rem;">
         <div>📍 <strong id="modal-provider-location">Jammu</strong></div>
@@ -155,33 +162,44 @@
         <button onclick="closeModal('booking-modal')" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem;">✕</button>
       </div>
 
-      <div style="background: var(--blue-soft); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; border: 1px solid var(--blue-light);">
-        <div style="font-size: 0.95rem; font-weight: 600; color: var(--primary-navy);" id="book-provider-name">Provider Name</div>
+      <div style="background: var(--bg-subtle); padding: 1rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem; border: 1px solid var(--border-color);">
+        <div style="font-size: 0.98rem; font-weight: 600; color: var(--primary-espresso);" id="book-provider-name">Provider Name</div>
         <div style="font-size: 0.85rem; color: var(--text-secondary);" id="book-provider-trade">Trade</div>
       </div>
 
       <form id="booking-confirm-form">
         <input type="hidden" id="book-provider-id">
-        
-        <div class="form-group">
-          <label class="form-label" for="book-date">Confirmed Service Date</label>
-          <input type="date" id="book-date" class="form-control" required>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="book-date">Start / Appointment Date</label>
+            <input type="date" id="book-date" class="form-control" required onchange="syncModalDays()">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="book-end-date">End Date</label>
+            <input type="date" id="book-end-date" class="form-control" required onchange="syncModalDays()">
+          </div>
         </div>
 
-        <div class="form-group">
-          <label class="form-label" for="book-agreed-price">Agreed Price (₹)</label>
-          <input type="number" id="book-agreed-price" class="form-control" min="100" step="50" required>
-          <div class="form-helper">Based on provider's starting / customized service rate.</div>
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 0.9rem;">
+          <div class="form-group">
+            <label class="form-label" for="book-total-days">Duration (Days)</label>
+            <input type="number" id="book-total-days" class="form-control" min="1" value="1" readonly>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="book-agreed-price">Agreed Price (₹)</label>
+            <input type="number" id="book-agreed-price" class="form-control" min="100" step="50" required>
+          </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="book-notes">Special Instructions (Optional)</label>
-          <textarea id="book-notes" class="form-control" rows="2" placeholder="e.g. Please call 15 minutes before arrival. Parking available."></textarea>
+          <textarea id="book-notes" class="form-control" rows="2" placeholder="e.g. Please call 15 minutes before arrival."></textarea>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
+        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
           <button type="button" onclick="closeModal('booking-modal')" class="btn btn-outline">Cancel</button>
-          <button type="submit" id="btn-confirm-booking" class="btn btn-primary">Confirm & Place Booking</button>
+          <button type="submit" id="btn-confirm-booking" class="btn btn-primary">Confirm &amp; Place Booking</button>
         </div>
       </form>
     </div>
@@ -209,6 +227,15 @@
       }
     }
 
+    function syncModalDays() {
+      const s = document.getElementById("book-date").value;
+      const eInput = document.getElementById("book-end-date");
+      eInput.min = s;
+      if (!eInput.value || eInput.value < s) eInput.value = s;
+      const days = Math.max(1, Math.round((new Date(eInput.value) - new Date(s)) / (1000 * 60 * 60 * 24)) + 1);
+      document.getElementById("book-total-days").value = days;
+    }
+
     async function loadMatches() {
       if (!requestId) {
         showToast("Invalid request ID.", "error");
@@ -216,21 +243,34 @@
         return;
       }
 
-      // Fetch request details
       try {
         currentRequestData = await apiRequest(`/requests/${requestId}`);
         document.getElementById("req-badge-category").textContent = currentRequestData.service_category;
-        document.getElementById("req-title").textContent = `${currentRequestData.service_category} Service Request`;
+        if (currentRequestData.subcategory) {
+          const subBadge = document.getElementById("req-badge-subcat");
+          subBadge.textContent = currentRequestData.subcategory;
+          subBadge.style.display = "inline-flex";
+        }
+        if (currentRequestData.total_days > 1) {
+          const dBadge = document.getElementById("req-badge-days");
+          dBadge.textContent = `${currentRequestData.total_days} Days Booking`;
+          dBadge.style.display = "inline-flex";
+        }
+        document.getElementById("req-title").textContent = currentRequestData.subcategory
+          ? `${currentRequestData.service_category} — ${currentRequestData.subcategory}`
+          : `${currentRequestData.service_category} Service Request`;
         document.getElementById("req-desc").textContent = currentRequestData.problem_description;
+        document.getElementById("req-extra-details").innerHTML = formatDetailsSummary(currentRequestData.request_details);
         document.getElementById("req-location").textContent = currentRequestData.location;
         document.getElementById("req-budget").textContent = formatCurrency(currentRequestData.budget);
-        document.getElementById("req-date").textContent = formatDate(currentRequestData.preferred_date);
+        document.getElementById("req-date").textContent = currentRequestData.total_days > 1
+          ? `${formatDate(currentRequestData.start_date)} → ${formatDate(currentRequestData.end_date)} (${currentRequestData.total_days} days)`
+          : formatDate(currentRequestData.preferred_date);
       } catch (err) {
         showToast("Could not load service request: " + err.message, "error");
         return;
       }
 
-      // Fetch intelligent matches
       try {
         const matchData = await apiRequest(`/matching/request/${requestId}`);
         document.getElementById("matches-loading").style.display = "none";
@@ -249,46 +289,56 @@
           card.className = "card";
           card.style.padding = "1.75rem";
 
-          // Offered services tags
-          let servicesHtml = "";
-          if (m.offered_services && m.offered_services.length > 0) {
-            servicesHtml = m.offered_services.map(s => 
-              `<span style="background: var(--bg-subtle); border: 1px solid var(--border-color); padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; color: var(--text-primary);">${s.service_name} (${formatCurrency(s.custom_price)})</span>`
-            ).join(" ");
-          }
+          const avatarHtml = m.profile_image
+            ? `<img src="${m.profile_image}" alt="${m.full_name}" class="provider-avatar-img">`
+            : `<div class="user-avatar-circle" style="width: 52px; height: 52px; font-size: 1.3rem; margin: 0;">${m.full_name.charAt(0).toUpperCase()}</div>`;
 
-          // Breakdown notes list
+          const servicesHtml = (m.offered_services || []).map(s =>
+            `<span class="category-sub-pill">${s.service_name} (${formatCurrency(s.custom_price)})</span>`
+          ).join(" ");
+
+          const detailsHtml = formatDetailsSummary(m.category_details);
+          const portfolioHtml = (m.portfolio_images && m.portfolio_images.length > 0)
+            ? `<div class="portfolio-gallery" style="margin-bottom: 1rem;">${m.portfolio_images.slice(0, 4).map(u => `<img src="${u}" class="portfolio-thumb" alt="Portfolio">`).join("")}</div>`
+            : "";
+
           const notesHtml = m.breakdown.relevance_notes.map(n => `<li style="margin-bottom: 0.25rem;">• ${n}</li>`).join("");
 
           card.innerHTML = `
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
-              <div>
-                <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.3rem;">
-                  <h3 style="font-size: 1.35rem; margin-bottom: 0;">${m.full_name}</h3>
-                  <span class="match-score-pill">🎯 ${m.match_score}% Match</span>
-                  ${idx === 0 ? '<span class="badge" style="background: #FEF3C7; color: #92400E;">🏆 Top Match</span>' : ''}
-                </div>
-                <div style="font-size: 0.9rem; color: var(--text-muted); display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
-                  <span><strong>${m.category}</strong></span>
-                  <span>📍 ${m.location}</span>
-                  <span>⏱️ ${m.experience_years} Years Experience</span>
-                  <span>${renderStars(m.average_rating)} (${m.review_count} reviews)</span>
+              <div style="display: flex; gap: 0.9rem; align-items: flex-start;">
+                ${avatarHtml}
+                <div>
+                  <div style="display: flex; align-items: center; gap: 0.55rem; flex-wrap: wrap; margin-bottom: 0.3rem;">
+                    <h3 style="font-size: 1.32rem; margin-bottom: 0;">${m.full_name}</h3>
+                    <span class="match-score-pill">🎯 ${m.match_score}% Match</span>
+                    ${idx === 0 ? '<span class="badge badge-pending">🏆 Top Match</span>' : ''}
+                    ${m.offers_multi_day ? '<span class="badge badge-sage">Multi-Day</span>' : ''}
+                    ${m.offers_outstation ? '<span class="badge badge-terracotta">Outstation</span>' : ''}
+                  </div>
+                  <div style="font-size: 0.88rem; color: var(--text-muted); display: flex; gap: 0.9rem; flex-wrap: wrap; align-items: center;">
+                    <span><strong>${m.category}</strong></span>
+                    <span>📍 ${m.location}</span>
+                    <span>⏱️ ${m.experience_years} Yrs Exp</span>
+                    <span>${renderStars(m.average_rating)} (${m.review_count} reviews)</span>
+                  </div>
                 </div>
               </div>
               <div style="text-align: right;">
                 <div style="font-size: 0.8rem; color: var(--text-muted);">Starting Rate</div>
-                <div style="font-size: 1.4rem; font-weight: 700; color: var(--primary-navy);">${formatCurrency(m.starting_price)}</div>
+                <div style="font-size: 1.4rem; font-weight: 700; color: var(--primary-espresso);">${formatCurrency(m.starting_price)}</div>
               </div>
             </div>
 
-            <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
-              ${m.description || "Professional service provider registered and verified on ServiceConnect."}
+            <p style="font-size: 0.92rem; color: var(--text-secondary); margin-bottom: 0.65rem;">
+              ${m.description || "Verified professional registered on ServiceConnect."}
             </p>
 
-            ${servicesHtml ? `<div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem;">${servicesHtml}</div>` : ''}
+            ${detailsHtml ? `<div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem;">${detailsHtml}</div>` : ''}
+            ${servicesHtml ? `<div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.9rem;">${servicesHtml}</div>` : ''}
+            ${portfolioHtml}
 
-            <!-- Match Score Breakdown Accordion -->
-            <details style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.88rem;">
+            <details style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin-bottom: 1.15rem; font-size: 0.88rem;">
               <summary style="cursor: pointer; font-weight: 600; color: var(--text-primary);">
                 📊 View Score Breakdown (${m.match_score} / 100)
               </summary>
@@ -306,7 +356,7 @@
 
             <div style="display: flex; justify-content: flex-end; gap: 0.75rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
               <button onclick="viewProviderProfile(${m.provider_id})" class="btn btn-outline btn-sm">
-                View Profile & Reviews
+                View Profile &amp; Reviews
               </button>
               <button onclick="initiateBooking(${m.provider_id}, '${m.full_name.replace(/'/g, "\\'")}', '${m.category}', ${m.starting_price})" class="btn btn-primary btn-sm">
                 Book Provider →
@@ -320,7 +370,6 @@
       }
     }
 
-    // Provider Details Modal
     async function viewProviderProfile(providerId) {
       try {
         const prov = await apiRequest(`/providers/${providerId}`);
@@ -328,7 +377,9 @@
 
         document.getElementById("modal-provider-name").textContent = prov.full_name;
         document.getElementById("modal-provider-category").textContent = prov.category;
-        document.getElementById("modal-provider-bio").textContent = prov.description || "Certified local tradesperson.";
+        document.getElementById("modal-provider-bio").textContent = prov.description || "Certified local professional.";
+        document.getElementById("modal-provider-details").innerHTML = formatDetailsSummary(prov.category_details);
+        document.getElementById("modal-provider-portfolio").innerHTML = (prov.portfolio_images || []).map(u => `<img src="${u}" class="portfolio-thumb" alt="Portfolio">`).join("");
         document.getElementById("modal-provider-location").textContent = prov.location;
         document.getElementById("modal-provider-exp").textContent = `${prov.experience_years} Years`;
         document.getElementById("modal-provider-rating").textContent = prov.average_rating;
@@ -362,21 +413,26 @@
       }
     }
 
-    // Initiate Booking Modal
     function initiateBooking(providerId, name, category, startingPrice) {
       document.getElementById("book-provider-id").value = providerId;
       document.getElementById("book-provider-name").textContent = name;
-      document.getElementById("book-provider-trade").textContent = category;
-      document.getElementById("book-date").value = currentRequestData ? currentRequestData.preferred_date : "";
+      document.getElementById("book-provider-trade").textContent = currentRequestData && currentRequestData.subcategory
+        ? `${category} — ${currentRequestData.subcategory}`
+        : category;
+      document.getElementById("book-date").value = currentRequestData ? (currentRequestData.start_date || currentRequestData.preferred_date) : "";
+      document.getElementById("book-end-date").value = currentRequestData ? (currentRequestData.end_date || currentRequestData.preferred_date) : "";
+      document.getElementById("book-total-days").value = currentRequestData ? (currentRequestData.total_days || 1) : 1;
       document.getElementById("book-agreed-price").value = currentRequestData ? currentRequestData.budget : startingPrice;
       openModal("booking-modal");
     }
 
-    // Submit Booking
     document.getElementById("booking-confirm-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const provider_id = parseInt(document.getElementById("book-provider-id").value);
       const booking_date = document.getElementById("book-date").value;
+      const start_date = booking_date;
+      const end_date = document.getElementById("book-end-date").value || booking_date;
+      const total_days = parseInt(document.getElementById("book-total-days").value || "1");
       const agreed_price = parseFloat(document.getElementById("book-agreed-price").value);
       const notes = document.getElementById("book-notes").value.trim();
       const submitBtn = document.getElementById("btn-confirm-booking");
@@ -390,9 +446,14 @@
           body: JSON.stringify({
             service_request_id: parseInt(requestId),
             provider_id,
+            subcategory: currentRequestData ? currentRequestData.subcategory : null,
             booking_date,
+            start_date,
+            end_date,
+            total_days,
             agreed_price,
-            notes: notes || null
+            notes: notes || null,
+            booking_details: currentRequestData ? currentRequestData.request_details : {}
           })
         });
 
@@ -400,7 +461,7 @@
         showToast("Booking request sent to provider successfully!", "success");
         setTimeout(() => {
           window.location.href = "/bookings.html";
-        }, 600);
+        }, 550);
       } catch (err) {
         showToast(err.message, "error");
         submitBtn.disabled = false;

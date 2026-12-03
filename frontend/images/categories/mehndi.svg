@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="bgM" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7EFEA"/>
+      <stop offset="100%" stop-color="#EDE3D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#bgM)"/>
+  <circle cx="300" cy="180" r="135" fill="#FAF7F2" stroke="#D2C3AF" stroke-width="2"/>
+  <circle cx="300" cy="180" r="108" fill="none" stroke="#B77B65" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <circle cx="300" cy="180" r="78" fill="none" stroke="#49382F" stroke-width="2"/>
+  <g fill="none" stroke="#8C4A32" stroke-width="2.4" stroke-linecap="round">
+    <path d="M300 102 C318 135, 318 165, 300 180 C282 165, 282 135, 300 102 Z"/>
+    <path d="M300 258 C318 225, 318 195, 300 180 C282 195, 282 225, 300 258 Z"/>
+    <path d="M222 180 C255 162, 285 162, 300 180 C285 198, 255 198, 222 180 Z"/>
+    <path d="M378 180 C345 162, 315 162, 300 180 C315 198, 345 198, 378 180 Z"/>
+    <path d="M245 125 C275 135, 290 155, 300 180 C275 170, 255 155, 245 125 Z"/>
+    <path d="M355 125 C325 135, 310 155, 300 180 C325 170, 345 155, 355 125 Z"/>
+    <path d="M245 235 C275 225, 290 205, 300 180 C275 190, 255 205, 245 235 Z"/>
+    <path d="M355 235 C325 225, 310 205, 300 180 C325 190, 345 205, 355 235 Z"/>
+  </g>
+  <circle cx="300" cy="180" r="14" fill="#B77B65"/>
+  <circle cx="300" cy="180" r="6" fill="#FAF7F2"/>
+  <g fill="#49382F">
+    <circle cx="300" cy="78" r="4"/><circle cx="300" cy="282" r="4"/>
+    <circle cx="198" cy="180" r="4"/><circle cx="402" cy="180" r="4"/>
+  </g>
+</svg>

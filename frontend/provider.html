@@ -202,6 +202,9 @@
         document.getElementById("sidebar-category").textContent = currentProvider.category;
         document.getElementById("sidebar-location").textContent = `📍 ${currentProvider.location}`;
         document.getElementById("metric-avg-rating").textContent = `${currentProvider.average_rating} ★`;
+        if (currentProvider.profile_image) {
+          document.getElementById("sidebar-avatar").innerHTML = `<img src="${currentProvider.profile_image}" alt="${user.full_name}">`;
+        }
 
         // Update Availability UI
         updateAvailabilityUI(currentProvider.is_available);
@@ -228,16 +231,19 @@
           const tbody = document.getElementById("incoming-table-body");
           tbody.innerHTML = "";
           incoming.slice(0, 5).forEach(r => {
+            const subLine = r.subcategory ? `<span class="badge badge-terracotta" style="font-size:0.72rem;">${r.subcategory}</span> ` : "";
+            const daysLine = r.total_days > 1 ? `<span class="badge badge-sage" style="font-size:0.72rem;">${r.total_days} Days</span>` : "";
+            const dateDisplay = r.total_days > 1 ? `${formatDate(r.start_date)} (${r.total_days}d)` : formatDate(r.preferred_date);
             const tr = document.createElement("tr");
             tr.innerHTML = `
               <td>
                 <strong>${r.customer_name}</strong><br>
                 <span style="font-size: 0.8rem; color: var(--text-muted);">${r.customer_phone}</span>
               </td>
-              <td style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.problem_description}</td>
+              <td style="max-width: 260px;">${subLine}${daysLine}<div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${r.problem_description}</div></td>
               <td>${r.location}</td>
               <td><strong>${formatCurrency(r.budget)}</strong></td>
-              <td>${formatDate(r.preferred_date)}</td>
+              <td>${dateDisplay}</td>
               <td>${getStatusBadge(r.status)}</td>
             `;
             tbody.appendChild(tr);

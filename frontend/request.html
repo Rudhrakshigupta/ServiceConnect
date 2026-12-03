@@ -22,51 +22,56 @@
         <li><a href="/bookings.html">My Bookings</a></li>
       </ul>
 
-      <div class="nav-auth" id="nav-auth-container"></div>
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <button class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+        <div class="nav-auth" id="nav-auth-container"></div>
+      </div>
     </div>
   </nav>
 
   <main class="container" style="padding-top: 3rem; padding-bottom: 4rem;">
-    <div style="max-width: 680px; margin: 0 auto;">
-      
+    <div style="max-width: 720px; margin: 0 auto;">
+
       <div style="text-align: center; margin-bottom: 2rem;">
-        <span class="badge badge-open" style="margin-bottom: 0.5rem;">Step 1 of 2: Service Request</span>
+        <span class="badge badge-sage" style="margin-bottom: 0.5rem;">Step 1 of 2: Service Request</span>
         <h1 style="font-size: 2.2rem; margin-bottom: 0.5rem;">Tell Us What You Need</h1>
-        <p style="color: var(--text-muted); font-size: 1.05rem;">
-          Select a broad category and describe the problem. Our rule-based matching engine will find verified providers in your Jammu locality.
+        <p style="color: var(--text-muted); font-size: 1.02rem;">
+          Select a main category, optional subcategory, and service details. Our transparent rule-based engine matches verified professionals in Jammu.
         </p>
       </div>
 
-      <div class="card" style="padding: 2.5rem;">
+      <div class="card" style="padding: 2.4rem;">
         <div id="request-error" style="display: none; background: #FEE2E2; color: #991B1B; padding: 0.85rem 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; margin-bottom: 1.5rem; border: 1px solid #FCA5A5;"></div>
 
         <form id="service-request-form">
-          <!-- 1. Broad Category Selection -->
-          <div class="form-group">
-            <label class="form-label" for="service_category">Service Trade Category *</label>
-            <select id="service_category" class="form-control" required style="font-weight: 500;">
-              <option value="" disabled selected>Select a broad professional trade...</option>
-              <option value="Electrician">💡 Electrician (Wiring, switches, fans, MCB, inverters)</option>
-              <option value="Plumber">🔧 Plumber (Leaks, pipes, tanks, taps, sanitary fixtures)</option>
-              <option value="AC Technician">❄️ AC Technician (Servicing, gas refill, repair, install)</option>
-              <option value="Carpenter">🪚 Carpenter (Furniture, locks, kitchens, wooden fixtures)</option>
-              <option value="Painter">🎨 Painter (Wall painting, waterproofing, wood polish)</option>
-              <option value="Computer Technician">💻 Computer Technician (Laptops, SSD, OS, Wi-Fi)</option>
-              <option value="Cleaning Services">🧹 Cleaning Services (Deep home, kitchen, bathroom, sofa)</option>
-              <option value="Appliance Repair">🧺 Appliance Repair (Washing machine, fridge, microwave, RO)</option>
-              <option value="Home Repair">🏠 Home Repair (Masonry, tiles, roof leak, handyman)</option>
-            </select>
-            <div class="form-helper">Broad professional categories keep all related tasks under the same certified trade.</div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
+            <!-- 1. Main Category Selection -->
+            <div class="form-group">
+              <label class="form-label" for="service_category">Main Service Category *</label>
+              <select id="service_category" class="form-control" required style="font-weight: 500;" onchange="onCategoryChanged()">
+                <option value="" disabled selected>Select a service category...</option>
+              </select>
+            </div>
+
+            <!-- 2. Subcategory Selection -->
+            <div class="form-group">
+              <label class="form-label" for="subcategory">Specific Subcategory (Optional)</label>
+              <select id="subcategory" class="form-control">
+                <option value="">Any / General in Category</option>
+              </select>
+            </div>
           </div>
 
-          <!-- 2. Problem Description -->
+          <!-- Dynamic Category-Specific Details Panel -->
+          <div id="category-specific-container"></div>
+
+          <!-- 3. Problem Description -->
           <div class="form-group">
-            <label class="form-label" for="problem_description">Describe the Problem or Task *</label>
-            <textarea id="problem_description" class="form-control" rows="4" placeholder="Please describe the issue in detail (e.g. Master bedroom split AC is not cooling and needs chemical foam cleaning and refrigerant gas leak check)..." required minlength="10"></textarea>
-            <div class="form-helper">Mention specific appliances, rooms, or symptoms so providers can match accurately.</div>
+            <label class="form-label" for="problem_description">Describe Your Requirement or Problem *</label>
+            <textarea id="problem_description" class="form-control" rows="3" placeholder="Share specific requirements, preferences, or issues..." required minlength="10"></textarea>
           </div>
 
-          <!-- 3. Jammu Locality / Address -->
+          <!-- 4. Jammu Locality / Address -->
           <div class="form-group">
             <label class="form-label" for="location">Location / Address in Jammu *</label>
             <input type="text" id="location" class="form-control" list="jammu-localities" placeholder="e.g. Sector 3, Gandhi Nagar, Jammu" required>
@@ -87,26 +92,46 @@
               <option value="Canal Road, Jammu">
               <option value="Old City, Jammu">
             </datalist>
-            <div class="form-helper">Proximity scoring evaluates local Jammu neighborhood compatibility.</div>
+            <div class="form-helper">Used for transparent Jammu locality compatibility scoring.</div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem;">
-            <!-- 4. Preferred Date -->
-            <div class="form-group">
-              <label class="form-label" for="preferred_date">Preferred Service Date *</label>
-              <input type="date" id="preferred_date" class="form-control" required>
+          <!-- 5. Date(s) & Multi-Day Duration -->
+          <div style="background: var(--bg-primary); padding: 1rem 1.15rem; border-radius: var(--radius-sm); border: 1px solid var(--border-color); margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+              <strong style="font-size: 0.92rem; color: var(--primary-espresso);">Schedule &amp; Duration</strong>
+              <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.45rem; cursor: pointer;">
+                <input type="checkbox" id="toggle-multi-day" onchange="toggleMultiDayFields()">
+                <span>Multi-Day Booking (2+ days)</span>
+              </label>
             </div>
 
-            <!-- 5. Budget -->
-            <div class="form-group">
-              <label class="form-label" for="budget">Your Budget (₹) *</label>
-              <input type="number" id="budget" class="form-control" placeholder="e.g. 500" min="100" step="50" required>
-              <div class="form-helper">Estimated amount in INR.</div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;">
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" for="preferred_date" id="start-date-label">Preferred Date *</label>
+                <input type="date" id="preferred_date" class="form-control" required onchange="syncMultiDayDuration()">
+              </div>
+
+              <div class="form-group" id="end-date-group" style="display: none; margin-bottom: 0;">
+                <label class="form-label" for="end_date">End / Return Date *</label>
+                <input type="date" id="end_date" class="form-control" onchange="syncMultiDayDuration()">
+              </div>
+
+              <div class="form-group" id="total-days-group" style="display: none; margin-bottom: 0;">
+                <label class="form-label" for="total_days">Total Days</label>
+                <input type="number" id="total_days" class="form-control" min="1" max="90" value="1" readonly>
+              </div>
             </div>
           </div>
 
-          <button type="submit" id="btn-submit-request" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 1rem;">
-            Submit Request & Find Matching Providers →
+          <!-- 6. Budget -->
+          <div class="form-group">
+            <label class="form-label" for="budget">Your Estimated Budget (₹) *</label>
+            <input type="number" id="budget" class="form-control" placeholder="e.g. 1500" min="100" step="50" required>
+            <div class="form-helper">Estimated total or starting rate in INR.</div>
+          </div>
+
+          <button type="submit" id="btn-submit-request" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.5rem;">
+            Submit Request &amp; Find Matching Providers →
           </button>
         </form>
       </div>
@@ -120,40 +145,232 @@
       // Auth guard redirect
     }
 
-    // Set min date to today
+    let catalogData = [];
     const today = new Date().toISOString().split("T")[0];
-    const dateInput = document.getElementById("preferred_date");
-    dateInput.min = today;
-    dateInput.value = today;
+    const startInput = document.getElementById("preferred_date");
+    const endInput = document.getElementById("end_date");
+    startInput.min = today;
+    startInput.value = today;
+    endInput.min = today;
+    endInput.value = today;
 
-    // Pre-fill location from user profile
     const user = getUser();
     if (user && user.location) {
       document.getElementById("location").value = user.location;
     }
 
-    // Pre-select category from URL param if available
     const urlParams = new URLSearchParams(window.location.search);
     const categoryParam = urlParams.get("category");
-    if (categoryParam) {
-      const selectEl = document.getElementById("service_category");
-      for (let i = 0; i < selectEl.options.length; i++) {
-        if (selectEl.options[i].value.toLowerCase() === categoryParam.toLowerCase().trim()) {
-          selectEl.selectedIndex = i;
-          break;
+    const subcategoryParam = urlParams.get("subcategory");
+
+    async function initRequestForm() {
+      try {
+        catalogData = await apiRequest("/services/categories");
+      } catch (err) {
+        console.warn("Failed to load categories API:", err.message);
+      }
+
+      const catSelect = document.getElementById("service_category");
+      const allCatNames = catalogData.length > 0
+        ? catalogData.map(c => c.category)
+        : SERVICE_CATEGORIES.map(c => c.name);
+
+      allCatNames.forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = name;
+        catSelect.appendChild(opt);
+      });
+
+      if (categoryParam) {
+        for (let i = 0; i < catSelect.options.length; i++) {
+          if (catSelect.options[i].value.toLowerCase() === categoryParam.toLowerCase().trim()) {
+            catSelect.selectedIndex = i;
+            break;
+          }
+        }
+        onCategoryChanged();
+
+        if (subcategoryParam) {
+          const subSel = document.getElementById("subcategory");
+          for (let i = 0; i < subSel.options.length; i++) {
+            if (subSel.options[i].value.toLowerCase() === subcategoryParam.toLowerCase().trim()) {
+              subSel.selectedIndex = i;
+              break;
+            }
+          }
         }
       }
+    }
+
+    function toggleMultiDayFields(forceState = null) {
+      const cb = document.getElementById("toggle-multi-day");
+      if (forceState !== null) cb.checked = forceState;
+      const isMulti = cb.checked;
+      document.getElementById("end-date-group").style.display = isMulti ? "block" : "none";
+      document.getElementById("total-days-group").style.display = isMulti ? "block" : "none";
+      document.getElementById("start-date-label").textContent = isMulti ? "Start / Travel Date *" : "Preferred Date *";
+      if (!isMulti) {
+        endInput.value = startInput.value;
+        document.getElementById("total_days").value = 1;
+      } else {
+        syncMultiDayDuration();
+      }
+    }
+
+    function syncMultiDayDuration() {
+      const startVal = startInput.value;
+      if (!startVal) return;
+      endInput.min = startVal;
+      if (!endInput.value || endInput.value < startVal) {
+        endInput.value = startVal;
+      }
+      if (document.getElementById("toggle-multi-day").checked) {
+        const d1 = new Date(startVal);
+        const d2 = new Date(endInput.value);
+        const diffDays = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+        document.getElementById("total_days").value = diffDays;
+      } else {
+        document.getElementById("total_days").value = 1;
+      }
+    }
+
+    function onCategoryChanged() {
+      const cat = document.getElementById("service_category").value;
+      const subSel = document.getElementById("subcategory");
+      subSel.innerHTML = '<option value="">Any / General in Category</option>';
+
+      const catEntry = catalogData.find(c => c.category.toLowerCase() === cat.toLowerCase());
+      if (catEntry) {
+        catEntry.subcategories.forEach(s => {
+          const opt = document.createElement("option");
+          opt.value = s.service_name;
+          opt.textContent = `${s.service_name} (Base ₹${s.base_price})`;
+          subSel.appendChild(opt);
+        });
+      }
+
+      // Auto-enable multi-day option for Cooking & Driver Services
+      if (cat === "Cooking Services" || cat === "Driver Services") {
+        toggleMultiDayFields(true);
+      } else {
+        toggleMultiDayFields(false);
+      }
+
+      renderCategorySpecificFields(cat);
+    }
+
+    function renderCategorySpecificFields(cat) {
+      const container = document.getElementById("category-specific-container");
+      let html = "";
+
+      if (cat === "Cleaning Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Cleaning Requirements</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.9rem;">
+              <div><label class="form-label">Number of Rooms</label><input type="number" class="form-control req-detail" data-key="rooms" min="1" placeholder="e.g. 3"></div>
+              <div><label class="form-label">Number of Bathrooms</label><input type="number" class="form-control req-detail" data-key="bathrooms" min="1" placeholder="e.g. 2"></div>
+              <div><label class="form-label">Kitchen Cleaning?</label><select class="form-control req-detail" data-key="kitchen_cleaning"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+              <div><label class="form-label">Home Size</label><select class="form-control req-detail" data-key="home_size"><option value="1-2 BHK">1-2 BHK</option><option value="3 BHK">3 BHK</option><option value="4+ BHK / Villa">4+ BHK / Villa</option></select></div>
+            </div>
+          </div>`;
+      } else if (cat === "Cooking Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Event &amp; Multi-Day Cooking Details</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.9rem;">
+              <div><label class="form-label">Event Type</label><input type="text" class="form-control req-detail" data-key="event_type" placeholder="e.g. Wedding / Daily / Pooja"></div>
+              <div><label class="form-label">Number of Guests</label><input type="number" class="form-control req-detail" data-key="guests" min="1" placeholder="e.g. 50"></div>
+              <div><label class="form-label">Cuisine Preference</label><input type="text" class="form-control req-detail" data-key="cuisine" placeholder="e.g. Dogri Dham / Veg"></div>
+              <div><label class="form-label">Meals Per Day</label><select class="form-control req-detail" data-key="meals_per_day"><option value="1 Meal">1 Meal</option><option value="2 Meals">2 Meals</option><option value="3 Meals (Full Day)">3 Meals (Full Day)</option></select></div>
+            </div>
+          </div>`;
+      } else if (cat === "Home Tutor Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Student &amp; Tuition Details</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.9rem;">
+              <div><label class="form-label">Student Class</label><input type="text" class="form-control req-detail" data-key="student_class" placeholder="e.g. Class 10"></div>
+              <div><label class="form-label">Subject</label><input type="text" class="form-control req-detail" data-key="subject" placeholder="e.g. Mathematics & Science"></div>
+              <div><label class="form-label">Board</label><select class="form-control req-detail" data-key="board"><option value="CBSE">CBSE</option><option value="JKBOSE">JKBOSE</option><option value="ICSE">ICSE</option><option value="Competitive / Other">Competitive / Other</option></select></div>
+              <div><label class="form-label">Teaching Mode</label><select class="form-control req-detail" data-key="teaching_mode"><option value="Home Tuition">Home Tuition</option><option value="Online Tutor">Online Tutor</option></select></div>
+              <div><label class="form-label">Classes Per Week</label><input type="number" class="form-control req-detail" data-key="classes_per_week" min="1" max="7" value="5"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Makeup Artist Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Makeup Appointment Details</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem;">
+              <div><label class="form-label">Event Type</label><input type="text" class="form-control req-detail" data-key="event_type" placeholder="e.g. Wedding / Reception"></div>
+              <div><label class="form-label">Number of People</label><input type="number" class="form-control req-detail" data-key="people_count" min="1" value="1"></div>
+              <div><label class="form-label">Makeup Style</label><select class="form-control req-detail" data-key="makeup_style"><option value="HD Makeup">HD Makeup</option><option value="Airbrush Makeup">Airbrush Makeup</option><option value="Soft Glam">Soft Glam</option><option value="Traditional Bridal">Traditional Bridal</option></select></div>
+            </div>
+          </div>`;
+      } else if (cat === "Mehndi Artist Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Mehndi Booking Details</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Number of People</label><input type="number" class="form-control req-detail" data-key="people_count" min="1" value="1"></div>
+              <div><label class="form-label">Design Preference</label><input type="text" class="form-control req-detail" data-key="design_preference" placeholder="e.g. Bridal Rajasthani / Arabic"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Nail Artist Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Nail Service Preferences</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem;">
+              <div><label class="form-label">Nail Type</label><select class="form-control req-detail" data-key="nail_type"><option value="Gel Extensions">Gel Extensions</option><option value="Acrylic Nails">Acrylic Nails</option><option value="Gel Polish">Gel Polish</option><option value="Natural Manicure">Natural Manicure</option></select></div>
+              <div><label class="form-label">Design Preference</label><input type="text" class="form-control req-detail" data-key="design_preference" placeholder="e.g. Bridal Chrome / French"></div>
+            </div>
+          </div>`;
+      } else if (cat === "Driver Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>Trip &amp; Vehicle Details</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem;">
+              <div><label class="form-label">Pickup Location</label><input type="text" class="form-control req-detail" data-key="pickup_location" placeholder="e.g. Gandhi Nagar, Jammu"></div>
+              <div><label class="form-label">Destination</label><input type="text" class="form-control req-detail" data-key="destination" placeholder="e.g. Katra / Patnitop / Local"></div>
+              <div><label class="form-label">Trip Type</label><select class="form-control req-detail" data-key="trip_type"><option value="Local">Local City</option><option value="Outstation">Outstation</option></select></div>
+              <div><label class="form-label">Vehicle Type</label><select class="form-control req-detail" data-key="vehicle_type"><option value="Hatchback / Sedan">Hatchback / Sedan</option><option value="SUV / MUV">SUV / MUV</option><option value="Luxury Automatic">Luxury Automatic</option></select></div>
+            </div>
+          </div>`;
+      } else if (cat === "Salon Services" || cat === "Spa Services") {
+        html = `
+          <div class="category-details-panel">
+            <h4>${cat} Preferences</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem;">
+              <div><label class="form-label">Required Treatments</label><input type="text" class="form-control req-detail" data-key="treatments" placeholder="e.g. Haircut, Facial"></div>
+              <div><label class="form-label">Preferred Time</label><input type="time" class="form-control req-detail" data-key="preferred_time" value="11:00"></div>
+              <div><label class="form-label">Service Venue</label><select class="form-control req-detail" data-key="service_venue"><option value="Home Service">At My Home</option><option value="Salon / Spa Visit">Salon / Spa Visit</option></select></div>
+            </div>
+          </div>`;
+      }
+      container.innerHTML = html;
     }
 
     document.getElementById("service-request-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const service_category = document.getElementById("service_category").value;
+      const subcategory = document.getElementById("subcategory").value || null;
       const problem_description = document.getElementById("problem_description").value.trim();
       const location = document.getElementById("location").value.trim();
       const preferred_date = document.getElementById("preferred_date").value;
+      const isMulti = document.getElementById("toggle-multi-day").checked;
+      const start_date = preferred_date;
+      const end_date = isMulti ? (document.getElementById("end_date").value || preferred_date) : preferred_date;
+      const total_days = isMulti ? parseInt(document.getElementById("total_days").value || "1") : 1;
       const budget = parseFloat(document.getElementById("budget").value);
       const errEl = document.getElementById("request-error");
       const submitBtn = document.getElementById("btn-submit-request");
+
+      const request_details = {};
+      document.querySelectorAll(".req-detail").forEach(el => {
+        const k = el.getAttribute("data-key");
+        if (k && el.value) request_details[k] = el.value;
+      });
 
       errEl.style.display = "none";
       submitBtn.disabled = true;
@@ -164,9 +381,14 @@
           method: "POST",
           body: JSON.stringify({
             service_category,
+            subcategory,
             problem_description,
             location,
             preferred_date,
+            start_date,
+            end_date,
+            total_days,
+            request_details,
             budget
           })
         });
@@ -174,13 +396,17 @@
         showToast("Service request created successfully!", "success");
         setTimeout(() => {
           window.location.href = `/matches.html?request_id=${reqData.id}`;
-        }, 500);
+        }, 450);
       } catch (err) {
         errEl.textContent = err.message || "Failed to create service request. Please check inputs.";
         errEl.style.display = "block";
         submitBtn.disabled = false;
         submitBtn.textContent = "Submit Request & Find Matching Providers →";
       }
+    });
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initRequestForm();
     });
   </script>
 </body>

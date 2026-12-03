@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="bgC" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF2EB"/>
+      <stop offset="100%" stop-color="#FAF7F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#bgC)"/>
+  <rect x="90" y="255" width="420" height="22" rx="11" fill="#EDE3D5"/>
+  <!-- Spray bottle -->
+  <rect x="210" y="135" width="84" height="120" rx="18" fill="#A8B5A0" stroke="#49382F" stroke-width="2.5"/>
+  <rect x="234" y="108" width="36" height="28" rx="4" fill="#FFFFFF" stroke="#49382F" stroke-width="2.5"/>
+  <path d="M226 108 L286 108 L296 96 L236 96 Z" fill="#49382F"/>
+  <path d="M286 104 L305 114" stroke="#49382F" stroke-width="4" stroke-linecap="round"/>
+  <rect x="224" y="168" width="56" height="44" rx="6" fill="#FAF7F2"/>
+  <!-- Folded towels -->
+  <rect x="320" y="212" width="115" height="22" rx="8" fill="#FFFFFF" stroke="#49382F" stroke-width="2"/>
+  <rect x="328" y="234" width="115" height="22" rx="8" fill="#EDE3D5" stroke="#49382F" stroke-width="2"/>
+  <!-- Sparkles -->
+  <path d="M165 110 L171 128 L189 134 L171 140 L165 158 L159 140 L141 134 L159 128 Z" fill="#B77B65"/>
+  <path d="M405 118 L409 130 L421 134 L409 138 L405 150 L401 138 L389 134 L401 130 Z" fill="#5C6E54"/>
+</svg>

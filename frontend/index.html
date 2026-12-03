@@ -3,10 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ServiceConnect - Local Service Provider Management & Intelligent Matching Platform</title>
+  <title>ServiceConnect - Every Service You Need, All in One Place</title>
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 <body>
 
@@ -27,10 +25,12 @@
         <li><a href="#testimonials">Reviews</a></li>
       </ul>
 
-      <div class="nav-auth" id="nav-auth-container">
-        <!-- Rendered dynamically via script.js -->
-        <a href="/login.html" class="btn btn-outline btn-sm">Login</a>
-        <a href="/register.html" class="btn btn-primary btn-sm">Register</a>
+      <div style="display: flex; align-items: center; gap: 0.65rem;">
+        <button class="mobile-nav-toggle" onclick="toggleMobileNav()" aria-label="Menu">☰</button>
+        <div class="nav-auth" id="nav-auth-container">
+          <a href="/login.html" class="btn btn-outline btn-sm">Login</a>
+          <a href="/register.html" class="btn btn-primary btn-sm">Register</a>
+        </div>
       </div>
     </div>
   </nav>
@@ -38,80 +38,59 @@
   <!-- Hero Section -->
   <header class="hero-section">
     <div class="container">
-      <span class="badge badge-open" style="margin-bottom: 1rem;">Jammu's Trusted Service Network</span>
-      <h1 class="hero-title">Find the Right Professional for Every Job.</h1>
+      <span class="badge badge-sage" style="margin-bottom: 1rem;">Jammu's Local Services Marketplace</span>
+      <h1 class="hero-title">Every Service You Need, All in One Place.</h1>
       <p class="hero-subtitle">
-        Connect with trusted local service providers for your everyday household and technical needs in Jammu. Verified tradespeople, transparent rule-based matching, and upfront rates.
+        From home maintenance to beauty, weddings and everyday assistance, find trusted local professionals for every occasion.
       </p>
+
+      <!-- Prominent Service Search Bar -->
+      <div class="hero-search-wrapper">
+        <form class="hero-search-bar" id="home-search-form" onsubmit="handleHeroSearch(event)">
+          <span style="color: var(--text-muted); font-size: 1.1rem;">🔍</span>
+          <input
+            type="text"
+            id="hero-search-input"
+            placeholder="Search service or subcategory (e.g. Bridal Makeup, Wedding Cook, Plumber)..."
+            autocomplete="off"
+          >
+          <select id="hero-category-select" aria-label="Filter by main category">
+            <option value="">All Categories</option>
+          </select>
+          <button type="submit" class="btn btn-terracotta btn-sm" style="border-radius: var(--radius-full); padding: 0.65rem 1.4rem;">
+            Search
+          </button>
+        </form>
+        <div class="search-suggestions-dropdown" id="search-suggestions"></div>
+      </div>
+
       <div class="hero-actions">
-        <a href="/request.html" class="btn btn-primary btn-lg">Find a Service</a>
-        <a href="/register.html?role=provider" class="btn btn-secondary btn-lg">Become a Service Provider</a>
+        <a href="#services" class="btn btn-primary btn-lg">Explore Services</a>
+        <a href="/register.html?role=provider" class="btn btn-secondary btn-lg">Become a Provider</a>
       </div>
     </div>
   </header>
 
-  <!-- Popular Services Section -->
+  <!-- Popular Services & All Categories Section -->
   <section id="services" class="section-padding">
     <div class="container">
       <div class="section-header">
-        <h2>Popular Professional Services</h2>
-        <p>Select a broad category to request a certified professional in your locality.</p>
+        <h2>Explore All Local Services</h2>
+        <p>Select a main category or search any specialized subcategory across Jammu.</p>
       </div>
 
-      <div class="category-grid">
-        <a href="/request.html?category=Electrician" class="category-card">
-          <div class="category-icon">💡</div>
-          <h3>Electrician</h3>
-          <p>Wiring, short circuit fixes, fan mounting, switchboards & inverter setups.</p>
-        </a>
+      <!-- Filter Pills -->
+      <div class="category-filter-pills">
+        <button class="filter-pill active" onclick="filterHomeCategories('all', this)">All Categories (17)</button>
+        <button class="filter-pill" onclick="filterHomeCategories('beauty', this)">Salon, Spa & Nails</button>
+        <button class="filter-pill" onclick="filterHomeCategories('weddings', this)">Makeup & Mehndi</button>
+        <button class="filter-pill" onclick="filterHomeCategories('home', this)">Home Cleaning</button>
+        <button class="filter-pill" onclick="filterHomeCategories('lifestyle', this)">Cooking, Tutors & Drivers</button>
+        <button class="filter-pill" onclick="filterHomeCategories('technical', this)">Home Repairs & Tech</button>
+      </div>
 
-        <a href="/request.html?category=Plumber" class="category-card">
-          <div class="category-icon">🔧</div>
-          <h3>Plumber</h3>
-          <p>Pipe leakages, water tanks, sanitary fittings & bathroom plumbing.</p>
-        </a>
-
-        <a href="/request.html?category=AC+Technician" class="category-card">
-          <div class="category-icon">❄️</div>
-          <h3>AC Technician</h3>
-          <p>Split & window AC servicing, gas refilling, cooling repair & installation.</p>
-        </a>
-
-        <a href="/request.html?category=Carpenter" class="category-card">
-          <div class="category-icon">🪚</div>
-          <h3>Carpenter</h3>
-          <p>Furniture assembly, door lock fitting, modular kitchens & woodwork.</p>
-        </a>
-
-        <a href="/request.html?category=Painter" class="category-card">
-          <div class="category-icon">🎨</div>
-          <h3>Painter</h3>
-          <p>Interior/exterior wall painting, waterproofing & wood polish.</p>
-        </a>
-
-        <a href="/request.html?category=Computer+Technician" class="category-card">
-          <div class="category-icon">💻</div>
-          <h3>Computer Technician</h3>
-          <p>Laptop repair, SSD upgrades, OS installation & Wi-Fi networking.</p>
-        </a>
-
-        <a href="/request.html?category=Cleaning+Services" class="category-card">
-          <div class="category-icon">🧹</div>
-          <h3>Cleaning Services</h3>
-          <p>Deep home cleaning, kitchen degreasing, bathroom sanitization & sofas.</p>
-        </a>
-
-        <a href="/request.html?category=Appliance+Repair" class="category-card">
-          <div class="category-icon">🧺</div>
-          <h3>Appliance Repair</h3>
-          <p>Washing machine, refrigerator, microwave & RO water purifier servicing.</p>
-        </a>
-
-        <a href="/request.html?category=Home+Repair" class="category-card">
-          <div class="category-icon">🏠</div>
-          <h3>Home Repair</h3>
-          <p>Masonry tile patchwork, roof leak repair, handyman assistance & fixtures.</p>
-        </a>
+      <div class="category-grid" id="home-category-grid">
+        <!-- Dynamically populated from SERVICE_CATEGORIES + live /api/services/categories -->
       </div>
     </div>
   </section>
@@ -127,20 +106,20 @@
       <div class="steps-grid">
         <div class="step-card">
           <div class="step-number">1</div>
-          <h3>Describe Your Need</h3>
-          <p>Choose a broad service trade, specify your Jammu locality, preferred date, and budget. No complicated forms or technical jargon.</p>
+          <h3>Choose Category & Details</h3>
+          <p>Pick a main category and specific subcategory—whether it's Bridal Makeup, a 3-day Wedding Cook, Outstation Driver, or an AC Technician.</p>
         </div>
 
         <div class="step-card">
           <div class="step-number">2</div>
-          <h3>Intelligent Matching</h3>
-          <p>Our rule-based engine instantly evaluates registered local providers based on category match, proximity, skills, pricing, and availability.</p>
+          <h3>Transparent Rule-Based Matching</h3>
+          <p>Our matching engine checks subcategory fit, multi-day/outstation availability, Jammu area compatibility, budget, experience, and ratings.</p>
         </div>
 
         <div class="step-card">
           <div class="step-number">3</div>
-          <h3>Book & Verify</h3>
-          <p>Review provider ratings and transparent match scores, confirm the booking, and leave an authentic verified review once the job is completed.</p>
+          <h3>Book & Leave Verified Reviews</h3>
+          <p>Confirm single-day appointments or multi-day bookings, track live statuses, and submit verified reviews after job completion.</p>
         </div>
       </div>
     </div>
@@ -151,28 +130,28 @@
     <div class="container">
       <div class="section-header">
         <h2>Why Choose ServiceConnect?</h2>
-        <p>Engineered for fairness, accountability, and community trust.</p>
+        <p>Engineered for fairness, accountability, and community trust across Jammu.</p>
       </div>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.5rem;">
         <div class="card">
-          <h4 style="margin-bottom: 0.5rem; color: var(--primary-navy);">🎯 Transparent Matching</h4>
-          <p style="font-size: 0.95rem;">No black-box algorithms or sponsored favoritism. Scoring breakdown is openly displayed for every match.</p>
+          <h4 style="margin-bottom: 0.5rem;">🎯 Transparent Matching</h4>
+          <p style="font-size: 0.94rem;">No black-box algorithms or paid rankings. Exact scoring breakdowns are openly displayed for every recommended provider.</p>
         </div>
 
         <div class="card">
-          <h4 style="margin-bottom: 0.5rem; color: var(--primary-navy);">📍 Locality-Aware in Jammu</h4>
-          <p style="font-size: 0.95rem;">Compatible across Jammu South, North, and West zones so you find nearby professionals without long travel delays.</p>
+          <h4 style="margin-bottom: 0.5rem;">📅 Appointment & Multi-Day</h4>
+          <p style="font-size: 0.94rem;">Book a 1-hour salon treatment, weekly home tuition, or 3-day wedding cook and outstation trip driver seamlessly.</p>
         </div>
 
         <div class="card">
-          <h4 style="margin-bottom: 0.5rem; color: var(--primary-navy);">⭐ Authentic Reviews Only</h4>
-          <p style="font-size: 0.95rem;">Reviews can only be submitted after a verified booking is marked completed. Zero fabricated ratings.</p>
+          <h4 style="margin-bottom: 0.5rem;">⭐ Authentic Reviews Only</h4>
+          <p style="font-size: 0.94rem;">Customer ratings are unlocked strictly after verified bookings are marked Completed. Zero fabricated reviews.</p>
         </div>
 
         <div class="card">
-          <h4 style="margin-bottom: 0.5rem; color: var(--primary-navy);">🛡️ Independent Provider Control</h4>
-          <p style="font-size: 0.95rem;">Service providers set their own custom prices, manage their availability, and choose bookings freely.</p>
+          <h4 style="margin-bottom: 0.5rem;">🛡️ Provider Autonomy</h4>
+          <p style="font-size: 0.94rem;">Professionals choose multiple subcategories under one profile, set custom prices, upload portfolios, and toggle availability.</p>
         </div>
       </div>
     </div>
@@ -181,39 +160,39 @@
   <!-- Benefits Section -->
   <section id="benefits" class="section-padding" style="background-color: var(--bg-surface); border-top: 1px solid var(--border-color);">
     <div class="container">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem;">
         <div>
-          <h3 style="font-size: 1.8rem; margin-bottom: 1.25rem;">Benefits for Customers</h3>
+          <h3 style="font-size: 1.75rem; margin-bottom: 1.25rem;">Benefits for Customers</h3>
           <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem;">
             <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
-              <span style="color: #059669; font-weight: bold;">✓</span>
-              <span><strong>Broad Category Selection:</strong> Pick one professional without splitting tasks (e.g. AC servicing and installation are handled by one technician).</span>
+              <span style="color: var(--accent-sage-deep); font-weight: bold;">✓</span>
+              <span><strong>One Marketplace for Everything:</strong> Technical repairs, deep home cleaning, beauty & spa, weddings, cooks, tutors, and drivers.</span>
             </li>
             <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
-              <span style="color: #059669; font-weight: bold;">✓</span>
-              <span><strong>Upfront Budget Controls:</strong> Set your budget in rupees and get matched with providers within your budget.</span>
+              <span style="color: var(--accent-sage-deep); font-weight: bold;">✓</span>
+              <span><strong>Tailored Booking Forms:</strong> Specify rooms, event guests, student class/board, travel destinations, or preferred appointment times.</span>
             </li>
             <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
-              <span style="color: #059669; font-weight: bold;">✓</span>
-              <span><strong>Live Booking Tracking:</strong> Track booking states (Pending, Accepted, Completed) in your personalized dashboard.</span>
+              <span style="color: var(--accent-sage-deep); font-weight: bold;">✓</span>
+              <span><strong>Upfront Budget & Tracking:</strong> Clear starting rates, transparent match scores, and live booking tracking.</span>
             </li>
           </ul>
         </div>
 
         <div>
-          <h3 style="font-size: 1.8rem; margin-bottom: 1.25rem;">Benefits for Service Providers</h3>
+          <h3 style="font-size: 1.75rem; margin-bottom: 1.25rem;">Benefits for Service Providers</h3>
           <ul style="list-style: none; display: flex; flex-direction: column; gap: 1rem;">
             <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
-              <span style="color: #2563EB; font-weight: bold;">✓</span>
-              <span><strong>Direct Customer Leads:</strong> Receive service requests targeted to your specific category and Jammu locality.</span>
+              <span style="color: var(--accent-terracotta); font-weight: bold;">✓</span>
+              <span><strong>Single Profile, Multiple Skills:</strong> Select one primary category and check every subcategory you offer—no duplicate accounts needed.</span>
             </li>
             <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
-              <span style="color: #2563EB; font-weight: bold;">✓</span>
-              <span><strong>Custom Pricing:</strong> Add services you specialize in and set your own rates per service.</span>
+              <span style="color: var(--accent-terracotta); font-weight: bold;">✓</span>
+              <span><strong>Portfolio & Credentials:</strong> Showcase work photographs for makeup, mehndi, and nail art or list teaching & culinary credentials.</span>
             </li>
             <li style="display: flex; gap: 0.75rem; align-items: flex-start;">
-              <span style="color: #2563EB; font-weight: bold;">✓</span>
-              <span><strong>Availability Toggle:</strong> Switch between Available and Unavailable with one click whenever your schedule is full.</span>
+              <span style="color: var(--accent-terracotta); font-weight: bold;">✓</span>
+              <span><strong>Smart Targeted Leads:</strong> Receive requests matching your exact subcategories, multi-day availability, and Jammu area.</span>
             </li>
           </ul>
         </div>
@@ -226,40 +205,40 @@
     <div class="container">
       <div class="section-header">
         <h2>Customer Testimonials</h2>
-        <p><span class="badge badge-pending">Demonstration Content</span> Real customer feedback verified through completed bookings</p>
+        <p><span class="badge badge-pending">Demonstration Content</span> Sample customer experiences across ServiceConnect categories</p>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.75rem;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.75rem;">
         <div class="card">
-          <div style="color: #F59E0B; margin-bottom: 0.75rem; font-size: 1.2rem;">★★★★★</div>
-          <p style="font-style: italic; color: var(--text-secondary);">
-            "Mohit arrived right on time at our Gandhi Nagar home. He diagnosed our split AC cooling coil leak and fixed it with transparent pricing. Highly recommended platform!"
+          <div style="color: #D97706; margin-bottom: 0.75rem; font-size: 1.15rem;">★★★★★</div>
+          <p style="font-style: italic;">
+            "Booked a 3-day wedding cook and bridal mehndi artist right here in Gandhi Nagar. Every detail from menu to dates was crystal clear!"
           </p>
           <div style="margin-top: 1rem; border-top: 1px solid var(--border-light); padding-top: 0.75rem;">
             <strong>Priya Sharma</strong>
-            <div style="font-size: 0.85rem; color: var(--text-muted);">Trikuta Nagar, Jammu • AC Servicing</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Trikuta Nagar, Jammu • Wedding & Home Services</div>
           </div>
         </div>
 
         <div class="card">
-          <div style="color: #F59E0B; margin-bottom: 0.75rem; font-size: 1.2rem;">★★★★★</div>
-          <p style="font-style: italic; color: var(--text-secondary);">
-            "Sunil did a fantastic job with our inverter wiring and main switchboard repairs. Very polite and professional craftsman."
+          <div style="color: #D97706; margin-bottom: 0.75rem; font-size: 1.15rem;">★★★★★</div>
+          <p style="font-style: italic;">
+            "Sunil did a fantastic job with our inverter wiring and switchboard repairs, and we also found an outstation driver for our family trip."
           </p>
           <div style="margin-top: 1rem; border-top: 1px solid var(--border-light); padding-top: 0.75rem;">
             <strong>Rahul Verma</strong>
-            <div style="font-size: 0.85rem; color: var(--text-muted);">Gandhi Nagar, Jammu • Electrical Wiring</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Gandhi Nagar, Jammu • Electrical & Driver</div>
           </div>
         </div>
 
         <div class="card">
-          <div style="color: #F59E0B; margin-bottom: 0.75rem; font-size: 1.2rem;">★★★★☆</div>
-          <p style="font-style: italic; color: var(--text-secondary);">
-            "Found Rakesh for an emergency bathroom pipe leak in Channi Himmat. Resolved the water leakage cleanly without damaging tiles."
+          <div style="color: #D97706; margin-bottom: 0.75rem; font-size: 1.15rem;">★★★★☆</div>
+          <p style="font-style: italic;">
+            "Found an experienced CBSE Mathematics home tutor for my son in Janipur and a weekend deep cleaning team. Very reliable local platform."
           </p>
           <div style="margin-top: 1rem; border-top: 1px solid var(--border-light); padding-top: 0.75rem;">
             <strong>Amit Kumar</strong>
-            <div style="font-size: 0.85rem; color: var(--text-muted);">Janipur, Jammu • Plumbing Repair</div>
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Janipur, Jammu • Tutor & Cleaning</div>
           </div>
         </div>
       </div>
@@ -272,22 +251,22 @@
       <div class="footer-grid">
         <div>
           <div class="brand-logo" style="color: #FFFFFF; margin-bottom: 0.75rem;">
-            <div class="logo-icon">⚡</div>
-            Service<span class="accent">Connect</span>
+            <div class="logo-icon" style="background: var(--accent-terracotta); color: #fff;">⚡</div>
+            Service<span class="accent" style="color: var(--bg-subtle);">Connect</span>
           </div>
-          <p style="color: #94A3B8; font-size: 0.9rem;">
-            ServiceConnect is a local service provider management and intelligent matching platform built for transparent discovery, booking, and verified reviews in Jammu.
+          <p style="color: #EDE3D5; font-size: 0.9rem;">
+            ServiceConnect is a local service provider management and intelligent matching marketplace for home maintenance, beauty, weddings, tutoring, cooking, and travel in Jammu.
           </p>
         </div>
 
         <div>
-          <h4>Services</h4>
+          <h4>Popular Categories</h4>
           <ul class="footer-links">
-            <li><a href="/request.html?category=Electrician">Electrician</a></li>
-            <li><a href="/request.html?category=Plumber">Plumber</a></li>
-            <li><a href="/request.html?category=AC+Technician">AC Technician</a></li>
-            <li><a href="/request.html?category=Carpenter">Carpenter</a></li>
-            <li><a href="/request.html?category=Computer+Technician">Computer Tech</a></li>
+            <li><a href="/request.html?category=Salon+Services">Salon Services</a></li>
+            <li><a href="/request.html?category=Makeup+Artist+Services">Makeup & Mehndi</a></li>
+            <li><a href="/request.html?category=Cooking+Services">Cooking Services</a></li>
+            <li><a href="/request.html?category=Home+Tutor+Services">Home Tutors</a></li>
+            <li><a href="/request.html?category=Driver+Services">Driver Services</a></li>
           </ul>
         </div>
 
@@ -302,21 +281,182 @@
         </div>
 
         <div>
-          <h4>Project Details</h4>
-          <p style="color: #94A3B8; font-size: 0.85rem;">
-            Academic Major Project<br>
+          <h4>Platform Details</h4>
+          <p style="color: #EDE3D5; font-size: 0.85rem;">
             Tech Stack: FastAPI, PostgreSQL 18, HTML5, CSS3, Vanilla JS<br>
-            Location: Jammu, J&K, India
+            Service Area: Jammu, J&amp;K, India
           </p>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <p>&copy; 2026 ServiceConnect. Developed with FastAPI & PostgreSQL. All rights reserved.</p>
+        <p style="color: #D2C3AF;">&copy; 2026 ServiceConnect. Local Service Provider Management &amp; Intelligent Matching Platform.</p>
       </div>
     </div>
   </footer>
 
   <script src="/static/js/script.js"></script>
+  <script>
+    let catalogCategories = [];
+    let currentFilterGroup = "all";
+
+    async function initHomeMarketplace() {
+      // Populate search category select
+      const sel = document.getElementById("hero-category-select");
+      SERVICE_CATEGORIES.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c.name;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+
+      // Load live categories & subcategories from backend API
+      try {
+        catalogCategories = await apiRequest("/services/categories");
+      } catch (err) {
+        console.warn("Using fallback category catalog:", err.message);
+      }
+
+      renderCategoryCards();
+    }
+
+    function filterHomeCategories(group, btnEl) {
+      currentFilterGroup = group;
+      document.querySelectorAll(".filter-pill").forEach(p => p.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      renderCategoryCards();
+    }
+
+    function renderCategoryCards() {
+      const grid = document.getElementById("home-category-grid");
+      grid.innerHTML = "";
+
+      const items = currentFilterGroup === "all"
+        ? SERVICE_CATEGORIES
+        : SERVICE_CATEGORIES.filter(c => c.group === currentFilterGroup);
+
+      items.forEach(cat => {
+        const liveCat = catalogCategories.find(c => c.category.toLowerCase() === cat.name.toLowerCase());
+        const subs = liveCat ? liveCat.subcategories.slice(0, 3) : [];
+        const totalSubs = liveCat ? liveCat.subcategories.length : 0;
+
+        const subHtml = subs.map(s => `<span class="category-sub-pill">${s.service_name}</span>`).join("")
+          + (totalSubs > 3 ? `<span class="category-sub-pill">+${totalSubs - 3} more</span>` : "");
+
+        const card = document.createElement("a");
+        card.className = "category-card";
+        card.href = `/request.html?category=${encodeURIComponent(cat.name)}`;
+        card.innerHTML = `
+          <div class="category-card-img-wrap">
+            <img src="${cat.image}" alt="${cat.name}" class="category-card-img" loading="lazy">
+            <span class="category-card-tag">${cat.tag}</span>
+          </div>
+          <div class="category-card-body">
+            <h3>${cat.name}</h3>
+            <p>${cat.desc}</p>
+            <div class="category-sub-pills">${subHtml}</div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Live search suggestions across categories & subcategories
+    const searchInput = document.getElementById("hero-search-input");
+    const suggestionsBox = document.getElementById("search-suggestions");
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (q.length < 2) {
+        suggestionsBox.style.display = "none";
+        return;
+      }
+
+      const matches = [];
+      SERVICE_CATEGORIES.forEach(cat => {
+        if (cat.name.toLowerCase().includes(q)) {
+          matches.push({ category: cat.name, subcategory: "", label: cat.name, badge: "Main Category" });
+        }
+      });
+
+      catalogCategories.forEach(cat => {
+        cat.subcategories.forEach(sub => {
+          if (sub.service_name.toLowerCase().includes(q)) {
+            matches.push({
+              category: cat.category,
+              subcategory: sub.service_name,
+              label: sub.service_name,
+              badge: cat.category
+            });
+          }
+        });
+      });
+
+      if (matches.length === 0) {
+        suggestionsBox.innerHTML = `<div class="search-suggestion-item" style="color: var(--text-muted);">No exact match—press Search to explore categories</div>`;
+      } else {
+        suggestionsBox.innerHTML = matches.slice(0, 8).map(m => `
+          <div class="search-suggestion-item" onclick="goToServiceRequest('${m.category.replace(/'/g, "\\'")}', '${m.subcategory.replace(/'/g, "\\'")}')">
+            <span><strong>${m.label}</strong></span>
+            <span class="badge badge-open" style="font-size: 0.72rem;">${m.badge}</span>
+          </div>
+        `).join("");
+      }
+      suggestionsBox.style.display = "block";
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".hero-search-wrapper")) {
+        suggestionsBox.style.display = "none";
+      }
+    });
+
+    function goToServiceRequest(category, subcategory = "") {
+      let url = `/request.html?category=${encodeURIComponent(category)}`;
+      if (subcategory) {
+        url += `&subcategory=${encodeURIComponent(subcategory)}`;
+      }
+      window.location.href = url;
+    }
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const selectedCat = document.getElementById("hero-category-select").value;
+      const q = searchInput.value.trim().toLowerCase();
+
+      if (selectedCat && !q) {
+        goToServiceRequest(selectedCat);
+        return;
+      }
+
+      // Check subcategory match first
+      for (const cat of catalogCategories) {
+        if (selectedCat && cat.category !== selectedCat) continue;
+        const subMatch = cat.subcategories.find(s => s.service_name.toLowerCase().includes(q));
+        if (subMatch) {
+          goToServiceRequest(cat.category, subMatch.service_name);
+          return;
+        }
+      }
+
+      // Check main category match
+      const catMatch = SERVICE_CATEGORIES.find(c => c.name.toLowerCase().includes(q));
+      if (catMatch) {
+        goToServiceRequest(catMatch.name);
+        return;
+      }
+
+      if (selectedCat) {
+        goToServiceRequest(selectedCat);
+      } else {
+        document.getElementById("services").scrollIntoView({ behavior: "smooth" });
+        showToast("Select a category below to start your request.", "info");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initHomeMarketplace();
+    });
+  </script>
 </body>
 </html>

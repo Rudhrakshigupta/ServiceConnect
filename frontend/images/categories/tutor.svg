@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="bgT" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="100%" stop-color="#EDE3D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#bgT)"/>
+  <rect x="85" y="265" width="430" height="18" rx="9" fill="#49382F"/>
+  <!-- Stack of books -->
+  <rect x="145" y="225" width="150" height="40" rx="6" fill="#B77B65" stroke="#49382F" stroke-width="2.5"/>
+  <rect x="160" y="188" width="135" height="37" rx="6" fill="#A8B5A0" stroke="#49382F" stroke-width="2.5"/>
+  <rect x="175" y="155" width="115" height="33" rx="6" fill="#FFFFFF" stroke="#49382F" stroke-width="2.5"/>
+  <!-- Laptop / Study board -->
+  <rect x="315" y="130" width="145" height="105" rx="10" fill="#FFFFFF" stroke="#49382F" stroke-width="3"/>
+  <rect x="330" y="145" width="115" height="75" rx="4" fill="#FAF7F2" stroke="#D2C3AF" stroke-width="1.5"/>
+  <path d="M300 235 L475 235 L462 265 L313 265 Z" fill="#EDE3D5" stroke="#49382F" stroke-width="2.5"/>
+  <!-- Math / Formula lines -->
+  <line x1="345" y1="168" x2="425" y2="168" stroke="#B77B65" stroke-width="4" stroke-linecap="round"/>
+  <line x1="345" y1="186" x2="405" y2="186" stroke="#5C6E54" stroke-width="4" stroke-linecap="round"/>
+  <line x1="345" y1="204" x2="390" y2="204" stroke="#49382F" stroke-width="4" stroke-linecap="round"/>
+  <!-- Graduation Cap Accent -->
+  <polygon points="228,88 282,110 228,132 174,110" fill="#49382F"/>
+  <path d="M196 120 L196 142 C215 150, 241 150, 260 142 L260 120" fill="#B77B65"/>
+</svg>

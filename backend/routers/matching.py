@@ -1,11 +1,10 @@
 import re
-from typing import List, Tuple
+from typing import List, Tuple, Optional
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from sqlalchemy import func
 
 from backend.database import get_db
-from backend.models import ServiceRequest, Provider, ProviderService, Review, User
+from backend.models import ServiceRequest, Provider, ProviderService
 from backend.schemas import (
     MatchingResponse,
     ProviderMatchOut,
@@ -13,7 +12,6 @@ from backend.schemas import (
     MatchedServiceItem
 )
 from backend.routers.providers import get_provider_rating_stats
-from backend.auth import get_current_user
 
 router = APIRouter(prefix="/matching", tags=["Intelligent Provider Matching"])
 
@@ -48,7 +46,7 @@ def get_zone_for_location(loc_str: str) -> str:
 
 def compute_location_compatibility(customer_loc: str, provider_loc: str) -> Tuple[float, str]:
     """
-    Evaluates transparent rule-based location compatibility for Jammu areas.
+    Evaluates transparent rule-based location compatibility for Jammu areas using text addresses.
     Max score: 25 points.
     """
     cust_lower = customer_loc.lower().strip()
@@ -58,59 +56,63 @@ def compute_location_compatibility(customer_loc: str, provider_loc: str) -> Tupl
     for zone_localities in JAMMU_ZONES.values():
         for loc in zone_localities:
             if loc in cust_lower and loc in prov_lower:
-                return 25.0, f"Exact locality match in {loc.title()} (Highest proximity)."
+                return 25.0, f"Exact locality match in {loc.title()} (Highest area compatibility)."
 
     # Zone-level compatibility
     cust_zone = get_zone_for_location(cust_lower)
     prov_zone = get_zone_for_location(prov_lower)
 
     if cust_zone == prov_zone and cust_zone != "general_jammu":
-        return 22.0, f"Both in Jammu {cust_zone.replace('_', '/').title()} zone (Close proximity)."
+        return 22.0, f"Both in Jammu {cust_zone.replace('_', '/').title()} zone (High area compatibility)."
 
-    # Within standard Jammu municipal / district service radius (15km)
+    # Within standard Jammu municipal / district service coverage
     if "jammu" in cust_lower or "jammu" in prov_lower or cust_zone != "unknown":
-        return 18.0, "Compatible service area within standard Jammu service radius."
+        return 18.0, "Compatible service area within Jammu municipal coverage."
 
-    # General coverage
     return 15.0, "Service coverage verified within the Jammu region."
 
 
 def compute_service_relevance(
     problem_desc: str,
     provider: Provider,
-    offered_services: List[ProviderService]
+    offered_services: List[ProviderService],
+    requested_subcategory: Optional[str] = None,
+    total_days: int = 1,
+    request_details: Optional[dict] = None
 ) -> Tuple[float, List[str]]:
     """
-    Evaluates service relevance based on offered services and problem description keywords.
+    Evaluates service relevance based on main category, requested subcategory,
+    offered services, category details, booking duration, and problem description keywords.
     Max score: 40 points.
     """
-    score = 25.0  # Base score for matching category & offering services
+    score = 25.0  # Base score for matching main category
     reasons = [f"Registered professional in {provider.category}"]
     desc_words = set(re.findall(r"\w+", problem_desc.lower()))
 
     matched_specific_services = []
+    subcategory_matched = False
+
     for ps in offered_services:
-        s_words = set(re.findall(r"\w+", ps.service.service_name.lower()))
-        # Check keyword overlap between problem description and offered service
+        svc_name = ps.service.service_name
+        if requested_subcategory and svc_name.lower() == requested_subcategory.lower().strip():
+            subcategory_matched = True
+            matched_specific_services.insert(0, svc_name)
+            continue
+
+        s_words = set(re.findall(r"\w+", svc_name.lower()))
         common = desc_words.intersection(s_words)
-        # Exclude common stopwords
-        common.discard("and")
-        common.discard("the")
-        common.discard("for")
-        common.discard("in")
-        common.discard("to")
-        common.discard("with")
-        common.discard("repair")
-        common.discard("service")
-
+        for stop in ("and", "the", "for", "in", "to", "with", "repair", "service", "services"):
+            common.discard(stop)
         if common:
-            matched_specific_services.append(ps.service.service_name)
+            matched_specific_services.append(svc_name)
 
-    if matched_specific_services:
-        score += 15.0  # Full bonus for direct match with specific skill
+    if subcategory_matched and requested_subcategory:
+        score += 15.0
+        reasons.append(f"Directly offers requested subcategory: {requested_subcategory}")
+    elif matched_specific_services:
+        score += 15.0
         reasons.append(f"Offers exact specialized service: {', '.join(matched_specific_services[:2])}")
     else:
-        # Provider offers services in category
         if len(offered_services) >= 3:
             score += 10.0
             reasons.append(f"Offers comprehensive suite of {len(offered_services)} {provider.category} services")
@@ -118,44 +120,42 @@ def compute_service_relevance(
             score += 5.0
             reasons.append(f"Offers active {provider.category} services")
 
+    # Bonus relevance notes for multi-day, outstation, or category details
+    if total_days >= 2 and provider.offers_multi_day:
+        reasons.append(f"Supports multi-day bookings ({total_days} days requested)")
+
+    if request_details and provider.category_details:
+        mode = (request_details.get("teaching_mode") or "").lower()
+        prov_modes = str(provider.category_details.get("teaching_modes", "")).lower()
+        if mode and mode in prov_modes:
+            score = min(40.0, score + 2.0)
+            reasons.append(f"Matches preferred teaching mode ({request_details.get('teaching_mode')})")
+
     return min(score, 40.0), reasons
 
 
 def compute_budget_compatibility(
     customer_budget: float,
-    provider: Provider,
-    offered_services: List[ProviderService]
+    effective_price: float
 ) -> Tuple[float, str]:
     """
-    Evaluates budget compatibility against provider starting price and custom service rates.
+    Evaluates budget compatibility against provider starting price or matched subcategory rate.
     Max score: 20 points.
     """
-    # Use lowest offered service price or starting price
-    effective_price = provider.starting_price
-    if offered_services:
-        effective_price = min(ps.custom_price for ps in offered_services)
-
     if effective_price <= customer_budget:
-        # Completely within budget
         savings_ratio = (customer_budget - effective_price) / max(customer_budget, 1.0)
         score = 18.0 + min(savings_ratio * 2.0, 2.0)
-        return round(score, 1), f"Starting rate (₹{effective_price:.0f}) is comfortably within customer budget (₹{customer_budget:.0f})."
+        return round(score, 1), f"Rate (₹{effective_price:.0f}) is comfortably within customer budget (₹{customer_budget:.0f})."
     elif effective_price <= customer_budget * 1.15:
-        # Slightly above budget (within 15%)
         return 13.0, f"Rate (₹{effective_price:.0f}) is within 15% flexible budget range."
     elif effective_price <= customer_budget * 1.25:
-        # Within 25% tolerance
         return 8.0, f"Rate (₹{effective_price:.0f}) is moderately above requested budget (₹{customer_budget:.0f})."
     else:
-        # Exceeds tolerance
         return 0.0, f"Rate (₹{effective_price:.0f}) exceeds customer budget limit."
 
 
 def compute_experience_score(experience_years: int) -> Tuple[float, str]:
-    """
-    Evaluates provider experience.
-    Max score: 10 points.
-    """
+    """Evaluates provider experience. Max score: 10 points."""
     if experience_years >= 10:
         return 10.0, f"Exceptional professional experience: {experience_years}+ years in the trade."
     elif experience_years >= 6:
@@ -169,10 +169,7 @@ def compute_experience_score(experience_years: int) -> Tuple[float, str]:
 
 
 def compute_rating_score(avg_rating: float, review_count: int) -> Tuple[float, str]:
-    """
-    Evaluates verified customer reviews.
-    Max score: 5 points.
-    """
+    """Evaluates verified customer reviews. Max score: 5 points."""
     if review_count == 0:
         return 3.0, "New verified provider (neutral baseline score)."
     scaled = (avg_rating / 5.0) * 5.0
@@ -185,8 +182,9 @@ def match_providers_for_request(
     db: Session = Depends(get_db)
 ):
     """
-    Executes the rule-based intelligent matching algorithm for a specific customer service request.
-    Strictly filters mandatory eligibility criteria, then ranks eligible providers via transparent weighted scoring.
+    Executes the transparent rule-based matching algorithm for a specific customer service request.
+    Enforces mandatory eligibility rules (category, subcategory, availability, multi-day, outstation, budget),
+    then ranks eligible providers via weighted scoring.
     """
     service_request = db.query(ServiceRequest).filter(ServiceRequest.id == request_id).first()
     if not service_request:
@@ -195,8 +193,11 @@ def match_providers_for_request(
             detail="Service request not found."
         )
 
-    # 1. Mandatory Criterion 1: Category Match
-    # 2. Mandatory Criterion 2: Availability (is_available == True)
+    req_subcat = (service_request.subcategory or "").strip()
+    total_days = service_request.total_days or 1
+    req_details = service_request.request_details or {}
+
+    # 1. Mandatory Criterion 1 & 2: Main Category Match & Active Availability
     candidate_providers = (
         db.query(Provider)
         .filter(
@@ -209,36 +210,69 @@ def match_providers_for_request(
     eligible_matches = []
 
     for provider in candidate_providers:
-        # 3. Mandatory Criterion 3: Provider must offer services
         offered = (
             db.query(ProviderService)
             .filter(ProviderService.provider_id == provider.id)
             .all()
         )
-        # Even if provider has no individual services configured yet, check starting price
+
+        # 2. Mandatory Criterion: Specific Subcategory Match (when customer specified a subcategory)
+        matched_sub_ps = None
+        if req_subcat:
+            matched_sub_ps = next(
+                (ps for ps in offered if ps.service and ps.service.service_name.lower() == req_subcat.lower()),
+                None
+            )
+            if not matched_sub_ps:
+                # Provider does not offer the requested subcategory -> exclude
+                continue
+
+        # 3. Mandatory Criterion: Multi-day booking support (for Cooking / Driver multi-day requests)
+        if total_days >= 2 and service_request.service_category in ("Cooking Services", "Driver Services"):
+            if not provider.offers_multi_day:
+                continue
+
+        # 4. Mandatory Criterion: Outstation driver check
+        is_outstation_req = (
+            "outstation" in req_subcat.lower()
+            or str(req_details.get("trip_type", "")).lower() == "outstation"
+        )
+        if service_request.service_category == "Driver Services" and is_outstation_req:
+            if not provider.offers_outstation:
+                continue
+
+        # 5. Mandatory Criterion: Teaching mode compatibility (if Home Tutor & Online/Home requested)
+        if service_request.service_category == "Home Tutor Services":
+            pref_mode = str(req_details.get("teaching_mode", "")).strip().lower()
+            if pref_mode and provider.category_details:
+                supported_modes = str(provider.category_details.get("teaching_modes", "")).lower()
+                # Only filter if provider explicitly declared teaching_modes and doesn't support requested mode
+                if supported_modes and pref_mode not in supported_modes and "both" not in supported_modes:
+                    continue
+
+        # Determine effective price for budget eligibility
         effective_price = provider.starting_price
-        if offered:
+        if matched_sub_ps:
+            effective_price = matched_sub_ps.custom_price
+        elif offered:
             effective_price = min(ps.custom_price for ps in offered)
 
-        # 4. Mandatory Criterion 4: Budget upper bound limit (max 25% over budget)
+        # 6. Mandatory Criterion: Budget upper bound limit (max 25% over budget)
         if effective_price > service_request.budget * 1.25:
-            # Excluded due to budget incompatibility
             continue
 
-        # Calculate scores
-        # Service relevance: 40%
-        s_score, s_notes = compute_service_relevance(service_request.problem_description, provider, offered)
-
-        # Location compatibility: 25%
+        # Calculate transparent weighted scores
+        s_score, s_notes = compute_service_relevance(
+            service_request.problem_description,
+            provider,
+            offered,
+            requested_subcategory=req_subcat or None,
+            total_days=total_days,
+            request_details=req_details,
+        )
         l_score, l_note = compute_location_compatibility(service_request.location, provider.location)
-
-        # Budget compatibility: 20%
-        b_score, b_note = compute_budget_compatibility(service_request.budget, provider, offered)
-
-        # Experience score: 10%
+        b_score, b_note = compute_budget_compatibility(service_request.budget, effective_price)
         e_score, e_note = compute_experience_score(provider.experience_years)
-
-        # Rating score: 5%
         avg_rating, review_count = get_provider_rating_stats(provider.id, db)
         r_score, r_note = compute_rating_score(avg_rating, review_count)
 
@@ -259,7 +293,7 @@ def match_providers_for_request(
                 service_name=ps.service.service_name,
                 custom_price=ps.custom_price
             )
-            for ps in offered
+            for ps in offered if ps.service
         ]
 
         eligible_matches.append(
@@ -272,7 +306,12 @@ def match_providers_for_request(
                 experience_years=provider.experience_years,
                 starting_price=provider.starting_price,
                 location=provider.location,
+                profile_image=provider.profile_image,
                 is_available=provider.is_available,
+                offers_multi_day=bool(provider.offers_multi_day),
+                offers_outstation=bool(provider.offers_outstation),
+                category_details=provider.category_details or {},
+                portfolio_images=provider.portfolio_images or [],
                 average_rating=avg_rating,
                 review_count=review_count,
                 match_score=total_score,
@@ -292,6 +331,8 @@ def match_providers_for_request(
     return MatchingResponse(
         request_id=service_request.id,
         service_category=service_request.service_category,
+        subcategory=service_request.subcategory,
+        total_days=total_days,
         budget=service_request.budget,
         customer_location=service_request.location,
         total_matches=len(eligible_matches),

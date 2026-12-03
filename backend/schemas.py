@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr, Field, field_validator, ConfigDict
-from typing import Optional, List
+from typing import Optional, List, Dict, Any
 from datetime import datetime, date
 import email_validator
 
@@ -86,6 +86,11 @@ class ProviderCreate(BaseModel):
     location: str = Field(..., min_length=2, max_length=150)
     profile_image: Optional[str] = None
     is_available: bool = True
+    category_details: Optional[Dict[str, Any]] = None
+    portfolio_images: Optional[List[str]] = None
+    offers_multi_day: bool = False
+    offers_outstation: bool = False
+    service_ids: Optional[List[int]] = None
 
 
 class ProviderUpdate(BaseModel):
@@ -97,10 +102,22 @@ class ProviderUpdate(BaseModel):
     location: Optional[str] = Field(None, min_length=2, max_length=150)
     profile_image: Optional[str] = None
     is_available: Optional[bool] = None
+    category_details: Optional[Dict[str, Any]] = None
+    portfolio_images: Optional[List[str]] = None
+    offers_multi_day: Optional[bool] = None
+    offers_outstation: Optional[bool] = None
+    service_ids: Optional[List[int]] = None
 
 
 class ProviderAvailabilityUpdate(BaseModel):
     is_available: bool
+
+
+class ProviderServiceSummary(BaseModel):
+    id: int
+    service_id: int
+    service_name: str
+    custom_price: float
 
 
 class ProviderOut(BaseModel):
@@ -117,6 +134,11 @@ class ProviderOut(BaseModel):
     location: str
     profile_image: Optional[str] = None
     is_available: bool
+    category_details: Dict[str, Any] = Field(default_factory=dict)
+    portfolio_images: List[str] = Field(default_factory=list)
+    offers_multi_day: bool = False
+    offers_outstation: bool = False
+    offered_services: List[ProviderServiceSummary] = Field(default_factory=list)
     average_rating: float = 0.0
     review_count: int = 0
     created_at: datetime
@@ -160,9 +182,14 @@ class ProviderServiceOut(BaseModel):
 # ================= Service Request Schemas =================
 class ServiceRequestCreate(BaseModel):
     service_category: str = Field(..., min_length=2, max_length=100)
+    subcategory: Optional[str] = Field(None, max_length=150)
     problem_description: str = Field(..., min_length=10)
     location: str = Field(..., min_length=3, max_length=255)
     preferred_date: date
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    total_days: Optional[int] = Field(1, ge=1, le=90)
+    request_details: Optional[Dict[str, Any]] = None
     budget: float = Field(..., gt=0)
 
 
@@ -172,9 +199,14 @@ class ServiceRequestOut(BaseModel):
     customer_name: str
     customer_phone: str
     service_category: str
+    subcategory: Optional[str] = None
     problem_description: str
     location: str
     preferred_date: date
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    total_days: int = 1
+    request_details: Dict[str, Any] = Field(default_factory=dict)
     budget: float
     status: str
     created_at: datetime
@@ -207,7 +239,12 @@ class ProviderMatchOut(BaseModel):
     experience_years: int
     starting_price: float
     location: str
+    profile_image: Optional[str] = None
     is_available: bool
+    offers_multi_day: bool = False
+    offers_outstation: bool = False
+    category_details: Dict[str, Any] = Field(default_factory=dict)
+    portfolio_images: List[str] = Field(default_factory=list)
     average_rating: float
     review_count: int
     match_score: float
@@ -218,6 +255,8 @@ class ProviderMatchOut(BaseModel):
 class MatchingResponse(BaseModel):
     request_id: int
     service_category: str
+    subcategory: Optional[str] = None
+    total_days: int = 1
     budget: float
     customer_location: str
     total_matches: int
@@ -228,9 +267,14 @@ class MatchingResponse(BaseModel):
 class BookingCreate(BaseModel):
     service_request_id: int
     provider_id: int
+    subcategory: Optional[str] = Field(None, max_length=150)
     booking_date: date
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    total_days: Optional[int] = Field(1, ge=1, le=90)
     agreed_price: float = Field(..., gt=0)
     notes: Optional[str] = None
+    booking_details: Optional[Dict[str, Any]] = None
 
 
 class BookingStatusUpdate(BaseModel):
@@ -249,10 +293,15 @@ class BookingOut(BaseModel):
     provider_phone: str
     provider_email: str
     category: str
+    subcategory: Optional[str] = None
     booking_date: date
+    start_date: Optional[date] = None
+    end_date: Optional[date] = None
+    total_days: int = 1
     agreed_price: float
     status: str
     notes: Optional[str] = None
+    booking_details: Dict[str, Any] = Field(default_factory=dict)
     problem_description: str
     location: str
     created_at: datetime
