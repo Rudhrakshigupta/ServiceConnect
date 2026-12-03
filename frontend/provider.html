@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Provider Dashboard - ServiceConnect</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
@@ -12,7 +13,7 @@
   <nav class="navbar">
     <div class="container nav-container">
       <a href="/index.html" class="brand-logo">
-        <div class="logo-icon">⚡</div>
+        <img src="/static/images/logo.svg" alt="ServiceConnect" width="38" height="38" style="border-radius:10px;display:block;">
         Service<span class="accent">Connect</span>
       </a>
 
@@ -66,9 +67,12 @@
         
         <!-- Welcome Banner -->
         <div style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.75rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; box-shadow: var(--shadow-sm);">
-          <div>
-            <h1 style="font-size: 1.75rem; margin-bottom: 0.35rem;" id="welcome-heading">Welcome Back, Provider</h1>
-            <p style="margin-bottom: 0; color: var(--text-muted);">Manage incoming customer requests in Jammu, accept bookings, and set custom rates.</p>
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <img id="provider-banner-cat-img" src="/static/images/categories/home_repair.svg" alt="Service Category" style="width: 68px; height: 68px; border-radius: var(--radius-md); object-fit: cover; border: 1px solid var(--border-color); display: none;">
+            <div>
+              <h1 style="font-size: 1.75rem; margin-bottom: 0.35rem;" id="welcome-heading">Welcome Back, Provider</h1>
+              <p style="margin-bottom: 0; color: var(--text-muted);">Manage incoming customer requests in Jammu, accept bookings, and set custom rates.</p>
+            </div>
           </div>
           <div style="display: flex; gap: 0.75rem;">
             <a href="/provider-services.html" class="btn btn-outline btn-sm">Manage Services</a>
@@ -204,6 +208,15 @@
         document.getElementById("metric-avg-rating").textContent = `${currentProvider.average_rating} ★`;
         if (currentProvider.profile_image) {
           document.getElementById("sidebar-avatar").innerHTML = `<img src="${currentProvider.profile_image}" alt="${user.full_name}">`;
+        }
+        if (typeof SERVICE_CATEGORIES !== "undefined") {
+          const catMatch = SERVICE_CATEGORIES.find(c => c.name.toLowerCase() === currentProvider.category.toLowerCase());
+          if (catMatch) {
+            const bannerImg = document.getElementById("provider-banner-cat-img");
+            bannerImg.src = catMatch.image;
+            bannerImg.alt = currentProvider.category;
+            bannerImg.style.display = "block";
+          }
         }
 
         // Update Availability UI

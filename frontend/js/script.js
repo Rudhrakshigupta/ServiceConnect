@@ -19,13 +19,13 @@ const SERVICE_CATEGORIES = [
   { name: "Cooking Services", group: "lifestyle", image: "/static/images/categories/cooking.jpg", tag: "Multi-Day & Daily", desc: "Daily home cook, wedding cook, function cook, private chef, birthday party, festival & catering assistance." },
   { name: "Home Tutor Services", group: "lifestyle", image: "/static/images/categories/tutor.svg", tag: "Education", desc: "Primary & secondary tutors, Maths, Science, English, Computer Science, coding, exam prep & online tuition." },
   { name: "Driver Services", group: "lifestyle", image: "/static/images/categories/driver.svg", tag: "Travel & Multi-Day", desc: "Personal driver, outstation trip, wedding function, family trip, local city, full-day & multi-day driver." },
-  { name: "Electrician", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Technical", desc: "Wiring & rewiring, switchboards, ceiling fans, inverter/UPS setup & short-circuit repairs." },
-  { name: "Plumber", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Technical", desc: "Pipe leakage repair, tap & shower installation, water tank cleaning & drainage clearing." },
-  { name: "AC Technician", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Technical", desc: "Split/window AC servicing, gas refilling, installation, PCB & compressor troubleshooting." },
-  { name: "Carpenter", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Technical", desc: "Furniture assembly, door locks, modular kitchen fittings & wooden partition paneling." },
-  { name: "Painter", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Technical", desc: "Interior wall painting, exterior weatherproof coating, waterproofing & wood polish." },
-  { name: "Computer Technician", group: "technical", image: "/static/images/categories/tutor.svg", tag: "Tech Support", desc: "OS installation, SSD/RAM upgrades, laptop screen/keyboard repair & Wi-Fi networking." },
-  { name: "Appliance Repair", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Technical", desc: "Washing machine, refrigerator cooling, microwave, induction & RO water purifier repair." },
+  { name: "Electrician", group: "technical", image: "/static/images/categories/electrician.svg", tag: "Home Technical", desc: "Wiring & rewiring, switchboards, ceiling fans, inverter/UPS setup & short-circuit repairs." },
+  { name: "Plumber", group: "technical", image: "/static/images/categories/plumber.svg", tag: "Home Technical", desc: "Pipe leakage repair, tap & shower installation, water tank cleaning & drainage clearing." },
+  { name: "AC Technician", group: "technical", image: "/static/images/categories/ac_technician.svg", tag: "Home Technical", desc: "Split/window AC servicing, gas refilling, installation, PCB & compressor troubleshooting." },
+  { name: "Carpenter", group: "technical", image: "/static/images/categories/carpenter.svg", tag: "Home Technical", desc: "Furniture assembly, door locks, modular kitchen fittings & wooden partition paneling." },
+  { name: "Painter", group: "technical", image: "/static/images/categories/painter.svg", tag: "Home Technical", desc: "Interior wall painting, exterior weatherproof coating, waterproofing & wood polish." },
+  { name: "Computer Technician", group: "technical", image: "/static/images/categories/computer_tech.svg", tag: "Tech Support", desc: "OS installation, SSD/RAM upgrades, laptop screen/keyboard repair & Wi-Fi networking." },
+  { name: "Appliance Repair", group: "technical", image: "/static/images/categories/appliance_repair.svg", tag: "Home Technical", desc: "Washing machine, refrigerator cooling, microwave, induction & RO water purifier repair." },
   { name: "Home Repair", group: "technical", image: "/static/images/categories/home_repair.svg", tag: "Home Maintenance", desc: "Tile & masonry patchwork, roof leakage repair, curtain mounting & general handyman service." }
 ];
 

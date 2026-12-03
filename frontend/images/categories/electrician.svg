@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="bgE" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="100%" stop-color="#EDE3D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#bgE)"/>
+  <circle cx="300" cy="180" r="128" fill="#FFFFFF" stroke="#D2C3AF" stroke-width="2"/>
+  <!-- Circuit lines -->
+  <path d="M165 180 H215 M385 180 H435" stroke="#B77B65" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
+  <circle cx="160" cy="180" r="6" fill="#49382F"/>
+  <circle cx="440" cy="180" r="6" fill="#49382F"/>
+  <!-- Warm Lightbulb -->
+  <path d="M250 162 C250 130 272 108 300 108 C328 108 350 130 350 162 C350 183 335 198 328 214 H272 C265 198 250 183 250 162 Z" fill="#FEF3C7" stroke="#49382F" stroke-width="4"/>
+  <!-- Lightning bolt inside bulb -->
+  <polygon points="306,132 284,167 301,167 294,195 318,159 301,159" fill="#B77B65" stroke="#49382F" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Bulb base -->
+  <rect x="275" y="216" width="50" height="12" rx="4" fill="#A8B5A0" stroke="#49382F" stroke-width="2.5"/>
+  <rect x="279" y="230" width="42" height="11" rx="4" fill="#49382F"/>
+  <!-- Glow rays -->
+  <line x1="300" y1="84" x2="300" y2="96" stroke="#B77B65" stroke-width="4" stroke-linecap="round"/>
+  <line x1="232" y1="112" x2="242" y2="121" stroke="#B77B65" stroke-width="4" stroke-linecap="round"/>
+  <line x1="368" y1="112" x2="358" y2="121" stroke="#B77B65" stroke-width="4" stroke-linecap="round"/>
+</svg>

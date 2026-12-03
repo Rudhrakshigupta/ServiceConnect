@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="bgApp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#EEF2EB"/>
+      <stop offset="100%" stop-color="#FAF7F2"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#bgApp)"/>
+  <circle cx="300" cy="180" r="128" fill="#FFFFFF" stroke="#D2C3AF" stroke-width="2"/>
+  <!-- Front-load washing machine -->
+  <rect x="215" y="102" width="170" height="162" rx="12" fill="#FAF7F2" stroke="#49382F" stroke-width="4"/>
+  <line x1="215" y1="136" x2="385" y2="136" stroke="#49382F" stroke-width="3"/>
+  <circle cx="242" cy="119" r="6" fill="#B77B65"/>
+  <circle cx="262" cy="119" r="5" fill="#A8B5A0"/>
+  <rect x="328" y="113" width="38" height="12" rx="3" fill="#49382F"/>
+  <!-- Drum window -->
+  <circle cx="300" cy="198" r="46" fill="#EDE3D5" stroke="#49382F" stroke-width="4"/>
+  <circle cx="300" cy="198" r="32" fill="#A8B5A0" fill-opacity="0.45" stroke="#5C6E54" stroke-width="2.5"/>
+  <path d="M278 202 Q290 192 300 202 T322 202" fill="none" stroke="#49382F" stroke-width="3" stroke-linecap="round"/>
+</svg>

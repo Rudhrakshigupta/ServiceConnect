@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <defs>
+    <linearGradient id="bgCarp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF7F2"/>
+      <stop offset="100%" stop-color="#EDE3D5"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#bgCarp)"/>
+  <circle cx="300" cy="180" r="128" fill="#FFFFFF" stroke="#D2C3AF" stroke-width="2"/>
+  <!-- Wood plank -->
+  <rect x="170" y="218" width="260" height="34" rx="6" fill="#D2A77D" stroke="#49382F" stroke-width="3.5"/>
+  <line x1="195" y1="231" x2="365" y2="231" stroke="#8C5A3C" stroke-width="2" stroke-linecap="round"/>
+  <line x1="230" y1="241" x2="405" y2="241" stroke="#8C5A3C" stroke-width="2" stroke-linecap="round"/>
+  <!-- Hand Saw -->
+  <polygon points="195,180 375,115 390,145 210,198" fill="#E2E8F0" stroke="#49382F" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M368 112 L408 102 C418 100 426 108 424 118 L416 148 L385 148 Z" fill="#B77B65" stroke="#49382F" stroke-width="3"/>
+  <circle cx="403" cy="126" r="6" fill="#FAF7F2"/>
+</svg>

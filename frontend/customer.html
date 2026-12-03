@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Customer Dashboard - ServiceConnect</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/logo.svg">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
@@ -12,7 +13,7 @@
   <nav class="navbar">
     <div class="container nav-container">
       <a href="/index.html" class="brand-logo">
-        <div class="logo-icon">⚡</div>
+        <img src="/static/images/logo.svg" alt="ServiceConnect" width="38" height="38" style="border-radius:10px;display:block;">
         Service<span class="accent">Connect</span>
       </a>
 
@@ -77,6 +78,23 @@
             <div class="metric-label">Completed Jobs</div>
             <div class="metric-value" id="metric-completed-bookings" style="color: #059669;">0</div>
           </div>
+        </div>
+
+        <!-- Section 0: Browse & Book Local Services (Visual Category Strip) -->
+        <div class="card" style="margin-bottom: 2rem;">
+          <div class="card-header">
+            <div>
+              <h3 style="margin-bottom: 0.15rem;">Explore Local Services</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0;">Pick any category to submit a request and match with trusted Jammu professionals.</p>
+            </div>
+            <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+              <button type="button" class="filter-pill active" onclick="renderDashboardServices('all', this)">All (17)</button>
+              <button type="button" class="filter-pill" onclick="renderDashboardServices('technical', this)">Plumber &amp; Repairs</button>
+              <button type="button" class="filter-pill" onclick="renderDashboardServices('beauty', this)">Salon, Spa &amp; Nails</button>
+              <button type="button" class="filter-pill" onclick="renderDashboardServices('lifestyle', this)">Cook, Tutor &amp; Driver</button>
+            </div>
+          </div>
+          <div id="dashboard-services-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 1rem;"></div>
         </div>
 
         <!-- Section 1: Recent Service Requests -->
@@ -355,7 +373,32 @@
       }
     });
 
+    function renderDashboardServices(group = "all", btnEl = null) {
+      if (btnEl) {
+        btnEl.parentElement.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+      const grid = document.getElementById("dashboard-services-grid");
+      if (!grid || typeof SERVICE_CATEGORIES === "undefined") return;
+      const items = group === "all"
+        ? SERVICE_CATEGORIES
+        : SERVICE_CATEGORIES.filter(c => c.group === group || (group === "technical" && c.group === "home") || (group === "beauty" && c.group === "weddings"));
+
+      grid.innerHTML = items.map(c => `
+        <a href="/request.html?category=${encodeURIComponent(c.name)}" class="category-card" style="box-shadow: var(--shadow-sm);">
+          <div class="category-card-img-wrap" style="height: 110px;">
+            <img src="${c.image}" alt="${c.name}" class="category-card-img" loading="lazy">
+          </div>
+          <div class="category-card-body" style="padding: 0.75rem 0.85rem;">
+            <h4 style="font-size: 0.96rem; margin-bottom: 0.2rem; color: var(--primary-espresso);">${c.name}</h4>
+            <span style="font-size: 0.76rem; color: var(--accent-terracotta); font-weight: 600;">Request Now →</span>
+          </div>
+        </a>
+      `).join("");
+    }
+
     document.addEventListener("DOMContentLoaded", () => {
+      renderDashboardServices("all");
       loadCustomerDashboard();
     });
   </script>
